@@ -334,22 +334,79 @@ html.reduce-motion *::after {
   pointer-events: none;
 }
 
-.hero-bg-img {
+.hero-bg-img,
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 68% 46%;
-  opacity: 0.94;
-  filter: brightness(1.14) contrast(1.04) saturate(1.12);
+  object-position: right center;
+  opacity: 1;
+  filter: brightness(1.06) contrast(1.04) saturate(1.08);
+  pointer-events: none;
   display: block;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.hero-glow-main {
+  background: radial-gradient(
+    ellipse 34% 46% at 73% 49%,
+    rgba(41, 217, 255, 0.24) 0%,
+    rgba(145, 70, 255, 0.14) 46%,
+    transparent 74%
+  );
+  opacity: 0.48;
+  transform-origin: 73% 49%;
+  animation: monitorBreathMain 6.4s ease-in-out infinite;
+}
+
+.hero-glow-desk {
+  background: radial-gradient(
+    ellipse 26% 38% at 87% 62%,
+    rgba(83, 252, 24, 0.14) 0%,
+    rgba(41, 217, 255, 0.12) 46%,
+    transparent 74%
+  );
+  opacity: 0.4;
+  transform-origin: 87% 62%;
+  animation: monitorBreathDesk 7.2s ease-in-out infinite alternate;
+}
+
+@keyframes monitorBreathMain {
+  0%, 100% {
+    opacity: 0.36;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.86;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes monitorBreathDesk {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 0.76;
+    transform: scale(1.05);
+  }
 }
 
 .hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 8, 10, 0.88) 0%, rgba(8, 8, 10, 0.66) 36%, rgba(8, 8, 10, 0.14) 64%, rgba(8, 8, 10, 0.18) 100%),
-    linear-gradient(180deg, rgba(8, 8, 10, 0.22) 0%, rgba(8, 8, 10, 0.04) 55%, rgba(8, 8, 10, 0.92) 100%);
+    linear-gradient(90deg, rgba(8, 8, 10, 0.88) 0%, rgba(8, 8, 10, 0.72) 30%, rgba(8, 8, 10, 0.24) 48%, rgba(8, 8, 10, 0) 62%),
+    linear-gradient(180deg, rgba(8, 8, 10, 0.18) 0%, rgba(8, 8, 10, 0) 24%, rgba(8, 8, 10, 0) 74%, rgba(8, 8, 10, 0.86) 100%);
 }
 
 .hero-main {
@@ -2070,6 +2127,16 @@ button.matrix-cell.is-selected::after {
 
   .hero-stage {
     min-height: auto;
+  }
+
+  .hero-bg-img,
+  .hero-bg-video {
+    object-position: 74% 48%;
+  }
+
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(8, 8, 10, 0.74) 0%, rgba(8, 8, 10, 0.52) 56%, rgba(8, 8, 10, 0.9) 100%);
   }
 
   .hero-main {

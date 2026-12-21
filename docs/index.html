@@ -65,11 +65,14 @@
     </header>
 
     <section class="hero-stage" id="hero-stage" aria-label="Настройка OBS под твой компьютер">
-      <div class="hero-bg" aria-hidden="true">
+      <!-- Future Flow loop: set data-video-src="./img/hero-studio-1600.mp4" to auto-mount .hero-bg-video with zero CSS/JS edits -->
+      <div class="hero-bg" id="hero-bg" data-video-src="" aria-hidden="true">
         <picture>
           <source srcset="./img/hero-studio.webp" type="image/webp">
           <img src="./img/hero-studio.jpg" alt="" class="hero-bg-img" width="1344" height="756" decoding="async" fetchpriority="high">
         </picture>
+        <div class="hero-glow hero-glow-main"></div>
+        <div class="hero-glow hero-glow-desk"></div>
         <div class="hero-scrim"></div>
       </div>
 

@@ -363,6 +363,42 @@
     motionToggleBtn.setAttribute('aria-pressed', isMotionEnabled() ? 'true' : 'false');
   }
 
+  function syncHeroVideoMotion() {
+    const vid = document.querySelector('#hero-bg .hero-bg-video');
+    if (!vid) return;
+    if (isMotionEnabled()) {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }
+
+  function initHeroVideoLoop() {
+    const heroBg = document.getElementById('hero-bg');
+    if (!heroBg) return;
+    const src = String(heroBg.dataset.videoSrc || '').trim();
+    if (!src) return;
+    const vid = document.createElement('video');
+    vid.className = 'hero-bg-video';
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.autoplay = isMotionEnabled();
+    vid.poster = './img/hero-studio.webp';
+    const source = document.createElement('source');
+    source.src = src;
+    source.type = 'video/mp4';
+    vid.appendChild(source);
+    const picture = heroBg.querySelector('picture');
+    if (picture && picture.nextSibling) {
+      heroBg.insertBefore(vid, picture.nextSibling);
+    } else {
+      heroBg.appendChild(vid);
+    }
+    syncHeroVideoMotion();
+  }
+
   function setMotionEnabled(enabled) {
     const doc = document.documentElement;
     if (enabled) {
@@ -375,6 +411,7 @@
       try { localStorage.setItem(MOTION_KEY, '0'); } catch {}
     }
     syncMotionButton();
+    syncHeroVideoMotion();
     restartMonitorTimers();
   }
 
@@ -2727,6 +2764,7 @@
 
   async function init() {
     syncMotionButton();
+    initHeroVideoLoop();
     renderLiveChat();
     bindHeroEvents();
     restartMonitorTimers();

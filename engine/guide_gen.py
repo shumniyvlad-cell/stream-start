@@ -407,7 +407,12 @@ def generate_guide(
     step_test_num = step_hk_num + 1
 
     res_label = "1080p" if encoder["resolution"] == "1920x1080" else "720p"
-    video_summary = _typograph_ru(f"{res_label} {int(encoder['fps'])} FPS / {int(encoder['bitrate_kbps'])} кбит/с")
+    res_fps_part = _typograph_ru(f"{res_label} {int(encoder['fps'])} FPS")
+    bitrate_part = _typograph_ru(f"{int(encoder['bitrate_kbps'])} кбит/с")
+    video_summary_html = (
+        f'<span class="nowrap">{esc(res_fps_part)}</span>'
+        f' / <span class="nowrap">{esc(bitrate_part)}</span>'
+    )
 
     html_doc = f"""<!doctype html>
 <html lang="ru">
@@ -525,8 +530,9 @@ def generate_guide(
     color: var(--text);
     margin-top: 5px;
     display: block;
-    word-break: break-word;
+    overflow-wrap: break-word;
   }}
+  .nowrap {{ white-space: nowrap; }}
   .progress-wrap {{
     margin-top: 24px;
     padding-top: 16px;
@@ -755,7 +761,7 @@ def generate_guide(
     <div class="meta-grid">
       <div class="meta-item"><span class="meta-label">Система</span><span class="meta-val">{esc(os_label)}</span></div>
       <div class="meta-item"><span class="meta-label">Площадка</span><span class="meta-val">{esc(plat["name"])}</span></div>
-      <div class="meta-item"><span class="meta-label">Видео</span><span class="meta-val">{esc(video_summary)}</span></div>
+      <div class="meta-item"><span class="meta-label">Видео</span><span class="meta-val">{video_summary_html}</span></div>
       <div class="meta-item"><span class="meta-label">Кодировщик</span><span class="meta-val">{esc(encoder["human_name"])}</span></div>
     </div>
     <div class="progress-wrap">

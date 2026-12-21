@@ -262,6 +262,8 @@ class TestOBSEngine(unittest.TestCase):
         self.assertIn("Manrope", guide_html)
         self.assertIn("text-wrap: balance", guide_html)
         self.assertIn("text-wrap: pretty", guide_html)
+        self.assertIn('<span class="nowrap">', guide_html)
+        self.assertIn('кбит/с</span>', guide_html)
         self.assertNotIn("Oswald", guide_html)
         self.assertNotIn("linear-gradient", guide_html)
         self.assertNotIn("text-transform: uppercase", guide_html)

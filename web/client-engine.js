@@ -2578,7 +2578,9 @@
     const testHtml = testSteps.map((t) => nextChk(escRu(t))).join("\n");
 
     const resLabel = encoder.resolution === "1920x1080" ? "1080p" : "720p";
-    const videoSummary = typographRu(resLabel + " " + encoder.fps + " FPS / " + encoder.bitrate_kbps + " кбит/с");
+    const videoSummaryHtml =
+      '<span class="nowrap">' + escapeHtml(typographRu(resLabel + " " + encoder.fps + " FPS")) + "</span> / " +
+      '<span class="nowrap">' + escapeHtml(typographRu(encoder.bitrate_kbps + " кбит/с")) + "</span>";
 
     const warningsHtml =
       analysis.warnings.length > 0
@@ -2703,7 +2705,7 @@
     color: var(--text);
     margin-top: 5px;
     display: block;
-    word-break: break-word;
+    overflow-wrap: break-word;
   }
   .notice {
     margin-top: 18px;
@@ -2907,6 +2909,7 @@
   }
   ul.plain strong { color: var(--text); font-weight: 600; }
   .sep { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
   .footer {
     padding-top: 24px;
     font-family: var(--font-mono);
@@ -2945,7 +2948,7 @@
     <div class="meta-grid">
       <div class="meta-item"><span class="meta-label">Система</span><span class="meta-val">${escapeHtml(osLabel)}</span></div>
       <div class="meta-item"><span class="meta-label">Площадка</span><span class="meta-val">${escapeHtml(plat.name)}</span></div>
-      <div class="meta-item"><span class="meta-label">Видео</span><span class="meta-val">${escapeHtml(videoSummary)}</span></div>
+      <div class="meta-item"><span class="meta-label">Видео</span><span class="meta-val">${videoSummaryHtml}</span></div>
       <div class="meta-item"><span class="meta-label">Кодировщик</span><span class="meta-val">${escapeHtml(encoder.human_name)}</span></div>
     </div>
     ${warningsHtml}

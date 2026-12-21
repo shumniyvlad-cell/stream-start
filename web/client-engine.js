@@ -2515,6 +2515,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1016'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2338bdf8' stroke-width='2.2' opacity='0.6'/%3E%3C/svg%3E">
   <title>Инструкция OBS для ${escapeHtml(plan.channel_name)}</title>
   <style>
     :root {

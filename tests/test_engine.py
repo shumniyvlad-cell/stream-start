@@ -254,6 +254,7 @@ class TestOBSEngine(unittest.TestCase):
 
         # Direct render_guide_html matches ZIP byte-for-byte
         self.assertEqual(render_guide_html(hardware, stream_plan, self.env_cfg), guide_html)
+        self.assertIn('rel="icon"', guide_html)
 
         if expect_echo_ref:
             self.assertIn(self.env_cfg["echo_ref_url"], guide_html)

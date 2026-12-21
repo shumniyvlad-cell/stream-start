@@ -357,48 +357,47 @@ html.reduce-motion *::after {
 
 .hero-glow-main {
   background: radial-gradient(
-    ellipse 36% 44% at 71% 42%,
-    rgba(41, 217, 255, 0.28) 0%,
-    rgba(145, 70, 255, 0.18) 44%,
-    rgba(83, 252, 24, 0.08) 64%,
+    ellipse 38% 46% at 72% 43%,
+    rgba(145, 70, 255, 0.22) 0%,
+    rgba(83, 252, 24, 0.14) 44%,
+    rgba(41, 217, 255, 0.1) 64%,
     transparent 78%
   );
-  opacity: 0.56;
-  transform-origin: 71% 42%;
+  opacity: 0.54;
+  transform-origin: 72% 43%;
   animation: monitorBreathMain 6.2s ease-in-out infinite;
 }
 
 .hero-glow-desk {
   background: radial-gradient(
-    ellipse 28% 28% at 67% 76%,
-    rgba(145, 70, 255, 0.22) 0%,
-    rgba(41, 217, 255, 0.16) 44%,
-    rgba(83, 252, 24, 0.12) 66%,
-    transparent 80%
+    ellipse 30% 24% at 70% 83%,
+    rgba(83, 252, 24, 0.18) 0%,
+    rgba(145, 70, 255, 0.18) 48%,
+    transparent 78%
   );
   opacity: 0.48;
-  transform-origin: 67% 76%;
+  transform-origin: 70% 83%;
   animation: monitorBreathDesk 7s ease-in-out infinite alternate;
 }
 
 @keyframes monitorBreathMain {
   0%, 100% {
-    opacity: 0.42;
+    opacity: 0.4;
     transform: scale(0.98);
   }
   50% {
-    opacity: 0.94;
-    transform: scale(1.05);
+    opacity: 0.9;
+    transform: scale(1.04);
   }
 }
 
 @keyframes monitorBreathDesk {
   0% {
-    opacity: 0.36;
+    opacity: 0.34;
     transform: scale(0.97);
   }
   100% {
-    opacity: 0.86;
+    opacity: 0.84;
     transform: scale(1.05);
   }
 }
@@ -407,8 +406,8 @@ html.reduce-motion *::after {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 8, 10, 0.86) 0%, rgba(8, 8, 10, 0.68) 28%, rgba(8, 8, 10, 0.24) 44%, rgba(8, 8, 10, 0) 54%),
-    linear-gradient(180deg, rgba(8, 8, 10, 0.14) 0%, rgba(8, 8, 10, 0) 18%, rgba(8, 8, 10, 0) 82%, rgba(8, 8, 10, 0.72) 100%);
+    linear-gradient(90deg, rgba(8, 8, 10, 0.86) 0%, rgba(8, 8, 10, 0.66) 28%, rgba(8, 8, 10, 0.22) 42%, rgba(8, 8, 10, 0) 52%),
+    linear-gradient(180deg, rgba(8, 8, 10, 0.12) 0%, rgba(8, 8, 10, 0) 16%, rgba(8, 8, 10, 0) 86%, rgba(8, 8, 10, 0.62) 100%);
 }
 
 .hero-main {

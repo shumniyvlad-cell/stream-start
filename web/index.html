@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>OBS Старт: готовый профиль OBS под твой компьютер</title>
+  <meta name="description" content="Собери рабочий профиль OBS Studio, сцены, фильтры микрофона, донаты и персональную инструкцию под свой компьютер за 3 минуты.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" role="banner">
+      <div class="container topbar-inner">
+        <a href="#step-1" class="brand" id="brand-link" aria-label="OBS Старт, перейти к первому шагу">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49"></path>
+              <path d="M7.76 16.24a6 6 0 0 1 0-8.49"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title">OBS Старт</span>
+            <span class="brand-subtitle">Настройка OBS под твой комп</span>
+          </span>
+        </a>
+
+        <nav class="stepper" id="stepper" aria-label="Шаги настройки">
+          <!-- Rendered dynamically by app.js -->
+        </nav>
+      </div>
+      <div class="mobile-progress" id="mobile-progress" aria-live="polite">
+        <!-- Compact mobile progress bar rendered by app.js -->
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content">
+      <div class="container">
+        <div id="global-alert" class="global-alert" role="alert" hidden></div>
+
+        <div id="wizard-root" class="wizard-root">
+          <div class="initial-loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Загружаем параметры настройки...</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>OBS Старт. Готовый архив для OBS Studio 30+ (Windows, macOS, Linux).</span>
+        <span class="footer-note">Прогресс сохраняется в этой вкладке автоматически.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./client-engine.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

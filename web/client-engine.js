@@ -2357,408 +2357,617 @@
     return f ? f.label.toLowerCase() : "слева снизу";
   }
 
+  const BRAND_MARK_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" width="36" height="36" aria-hidden="true">' +
+    '<path d="M9 5H33V23L27 29H19L15 33V29H9V5Z" fill="#9146FF"/>' +
+    '<path d="M5 3H29V21L23 27H15L11 31V27H5V3Z" fill="#0B0C10" stroke="#262A36" stroke-width="1.5"/>' +
+    '<path d="M13.5 9.5L23.5 15L13.5 20.5V16.6L17.4 15L13.5 13.4V9.5Z" fill="#53FC18"/>' +
+    '<circle cx="24.5" cy="7.5" r="2.6" fill="#FF2E54"/>' +
+    "</svg>";
+
+  const FAVICON_DATA_URI =
+    "data:image/svg+xml," +
+    "%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2036'%20fill='none'%3E" +
+    "%3Cpath%20d='M9%205H33V23L27%2029H19L15%2033V29H9V5Z'%20fill='%239146FF'/%3E" +
+    "%3Cpath%20d='M5%203H29V21L23%2027H15L11%2031V27H5V3Z'%20fill='%230B0C10'%20stroke='%23262A36'%20stroke-width='1.5'/%3E" +
+    "%3Cpath%20d='M13.5%209.5L23.5%2015L13.5%2020.5V16.6L17.4%2015L13.5%2013.4V9.5Z'%20fill='%2353FC18'/%3E" +
+    "%3Ccircle%20cx='24.5'%20cy='7.5'%20r='2.6'%20fill='%23FF2E54'/%3E" +
+    "%3C/svg%3E";
+
+  function typographRu(text) {
+    if (!text) return "";
+    const nbsp = "\u00a0";
+    let out = String(text);
+    const shortRe = /(^|[\s(«"])(в|во|к|ко|с|со|у|о|об|от|до|за|из|на|по|но|и|а|не|ни|да|то|я|ты|он|мы|вы|для|без|про|при|над|под|как|что|или|нет|уже|все|всё|это|так) (?=\S)/gi;
+    for (let i = 0; i < 2; i += 1) {
+      out = out.replace(shortRe, "$1$2" + nbsp);
+    }
+    out = out.replace(/(\S) (же|бы|ли)(?=[\s.,!?:;»")\]]|$)/gi, "$1" + nbsp + "$2");
+    out = out.replace(/(\d) (FPS|кбит\/с|Мбит\/с|ГБ|дБ|₽|мин|минуты|минут|секунд|фильтра|шага|монитора|раз)\b/g, "$1" + nbsp + "$2");
+    return out;
+  }
+
+  function escRu(text) {
+    return escapeHtml(typographRu(text));
+  }
+
   function buildGuideHtml(rawHardware, rawStreamPlan) {
     const ctx = planCore(rawHardware, rawStreamPlan);
     const { hw, plan, analysis, encoder, profileName, sceneFilename, sceneMeta, micFilters, safeChannel } = ctx;
     const plat = PLATFORMS_BY_ID[plan.platform] || PLATFORMS_BY_ID.twitch;
     const isMac = hw.os === "macos_apple_silicon" || hw.os === "macos_intel";
     const isWin = hw.os === "windows";
-    const osTitle = OS_BY_ID[hw.os].label;
+    const osLabel = OS_BY_ID[hw.os].label;
     const hasCamera = hw.camera_type !== "none";
     const hasDonations = plan.want_donations && plan.donation_service !== "none";
+    const hasAssets = ctx.assetPaths.length > 0;
 
-    const osPrepSteps = isMac
-      ? `
-        <li>Открой <strong>Системные настройки -> Конфиденциальность и безопасность</strong>.</li>
-        <li>В пункте <strong>Запись экрана и системного аудио</strong> включи переключатель напротив <strong>OBS</strong>.</li>
-        ${hasCamera ? "<li>В пункте <strong>Камера</strong> разреши доступ для OBS.</li>" : ""}
-        <li>В пункте <strong>Микрофон</strong> разреши доступ для OBS и полностью перезапусти программу.</li>
-      `
+    let chkCounter = 0;
+    function nextChk(innerHtml) {
+      chkCounter += 1;
+      const cid = "step_" + chkCounter;
+      return (
+        '<label class="chk-row" for="' + cid + '">' +
+        '<input type="checkbox" id="' + cid + '" data-chk="' + cid + '">' +
+        '<span class="chk-box" aria-hidden="true"></span>' +
+        '<span class="chk-text">' + innerHtml + "</span>" +
+        "</label>"
+      );
+    }
+
+    // Step 1: OS setup
+    const osTitle = isMac
+      ? "Права и разрешения macOS для OBS"
       : isWin
-        ? `
-          <li>Запускай OBS Studio от имени администратора: правый клик по ярлыку OBS -> Свойства -> Совместимость -> «Запускать эту программу от имени администратора». Так OBS стабильно захватывает игры и держит приоритет на видеокарте.</li>
-          <li>Включи <strong>Игровой режим Windows</strong> (Параметры -> Игры -> Игровой режим -> Вкл).</li>
-          <li>Закрой лишние оверлеи, которые мешают захвату игр, перед первым запуском.</li>
-        `
-        : `
-          <li>Убедись, что в системе работают <strong>PipeWire</strong> и <strong>xdg-desktop-portal</strong>.</li>
-          ${hasCamera ? "<li>Проверь права на <code>/dev/video0</code> (группа <code>video</code>) для веб-камеры.</li>" : ""}
-        `;
+        ? "Подготовка Windows для стабильного стрима"
+        : "Подготовка Linux (PipeWire) для OBS";
 
-    const camStepHtml = hasCamera
-      ? `
-        <section class="card">
-          <h2>4. Подключи камеру</h2>
-          <p>Слой камеры уже расставлен по сценам (${escapeHtml(labelCamShape(plan.camera_shape))}, угол поверх экрана: ${escapeHtml(labelCorner(plan.camera_corner))}).</p>
-          <ol class="steps">
-            <li>Открой сцену с камерой (например, <strong>Болталка</strong>).</li>
-            <li>В блоке «Источники» кликни дважды по источнику <strong>Камера</strong> и выбери своё устройство из списка.</li>
-            ${
-              hw.camera_type === "iphone_continuity" && !isMac
-                ? "<li>Чтобы подключить iPhone на твоей ОС, установи бесплатное приложение <strong>Camo</strong> или <strong>DroidCam</strong> и выбери его как камеру в OBS.</li>"
-                : ""
-            }
-            ${
-              plan.camera_shape === "rounded" || plan.camera_shape === "circle"
-                ? `<li>Если края камеры остались прямыми: правый клик по камере -> Фильтры -> Маска камеры -> «Обзор» -> укажи файл <code>assets/cam_mask_${plan.camera_shape === "circle" ? "circle" : "rounded"}.png</code> из распакованной папки.</li>`
-                : ""
-            }
-          </ol>
-        </section>
-      `
-      : "";
+    const osSteps = isMac
+      ? [
+          escRu("Скачай и установи актуальный OBS Studio 30+ с ") + '<a href="https://obsproject.com/" target="_blank" rel="noopener">obsproject.com</a>.',
+          escRu("Открой «Системные настройки -> Конфиденциальность и безопасность -> Запись экрана и системного аудио» и включи тумблер напротив OBS."),
+          ...(hasCamera ? [escRu("В том же разделе открой «Камера» и выдай доступ приложению OBS.")] : []),
+          escRu("Открой «Микрофон» и разреши доступ для OBS, затем полностью перезапусти программу (Cmd+Q)."),
+        ]
+      : isWin
+        ? [
+            escRu("Скачай и установи актуальный OBS Studio 30+ с ") + '<a href="https://obsproject.com/" target="_blank" rel="noopener">obsproject.com</a>.',
+            escRu("Включи «Игровой режим» (Параметры Windows -> Игры -> Игровой режим -> Вкл), чтобы Windows выделяла ресурсы OBS."),
+            escRu("Настрой запуск от администратора: правый клик по ярлыку OBS -> Свойства -> Совместимость -> «Запускать эту программу от имени администратора». Так стабильно работает захват игр."),
+            escRu("Если на ПК несколько видеокарт, в «Параметры -> Экран -> Графика» выбери для OBS «Высокая производительность»."),
+          ]
+        : [
+            escRu("Установи OBS Studio 30+ (Flatpak или системный пакет) и убедись, что работает PipeWire."),
+            escRu("Проверь, что установлен xdg-desktop-portal для захвата экрана и окон в Wayland/X11."),
+            ...(hasCamera ? [escRu("Добавь пользователя в группу ") + "<code>video</code>" + escRu(" для доступа к веб-камере.")] : []),
+          ];
+    const osHtml = osSteps.map(nextChk).join("\n");
 
-    const donStepHtml = hasDonations
-      ? `
-        <section class="card accent-card">
-          <h2>${hasCamera ? "6" : "5"}. Подключи донаты (${plan.donation_service === "echo" ? "Echo" : "DonationAlerts"})</h2>
-          ${
-            plan.donation_service === "echo"
-              ? `
-                <p>Для приёма донатов из РФ и СНГ рекомендуем <strong>Echo</strong>: удобный вывод на российские карты и СБП, готовые алерты и простая ссылка для OBS.</p>
-                <p><a class="btn-primary" href="${escapeHtml(ECHO_REF_URL)}" target="_blank" rel="noopener">Перейти в Echo и подключить донаты</a></p>
-                <p class="muted">Прямая ссылка: <a href="${escapeHtml(ECHO_REF_URL)}" target="_blank" rel="noopener">${escapeHtml(ECHO_REF_URL)}</a></p>
-              `
-              : `<p>Зайди в кабинет DonationAlerts и открой раздел виджетов оповещений.</p>`
-          }
-          <ol class="steps">
-            <li>Скопируй ссылку на виджет оповещений (Alert Box URL) в кабинете донатов.</li>
-            <li>В OBS дважды кликни по источнику <strong>${plan.donation_service === "echo" ? "Донаты (Echo)" : "Донаты (DonationAlerts)"}</strong>.</li>
-            <li>Вставь ссылку в поле <strong>URL</strong> и нажми «ОК».</li>
-            <li>Отправь тестовый донат: на экране OBS появится карточка, а в наушниках прозвучит алерт.</li>
-          </ol>
-        </section>
-      `
-      : "";
+    // Step 2: Import profile & scenes
+    const importSteps = [
+      escRu("Распакуй весь архив в постоянную папку (например, ") + "<code>Документы/OBS_" + escapeHtml(safeChannel) + "</code>" + escRu(") и сохрани папку на месте."),
+      escRu("Открой OBS Studio. Если появится «Мастер автоматической настройки», просто нажми «Отмена»."),
+      escRu("Верхнее меню: «Профиль -> Импорт» -> укажи папку ") + "<code>profile/" + escapeHtml(profileName) + "</code>.",
+      escRu("Снова открой «Профиль» и выбери ") + "<strong>" + escapeHtml(profileName) + "</strong>.",
+      escRu("Верхнее меню: «Коллекция сцен -> Импорт» -> выбери файл ") + "<code>" + escapeHtml(sceneFilename) + "</code>" + escRu(" -> нажми «Импорт»."),
+      escRu("Открой «Коллекция сцен» и переключись на ") + "<strong>" + escapeHtml(sceneMeta.collection_name) + "</strong>.",
+    ];
+    if (hasAssets) {
+      importSteps.push(
+        escRu("Если на заставках или маске камеры картинка не подгрузилась сама: дважды кликни по источнику -> «Обзор» -> укажи соответствующий файл из папки ") + "<code>assets/</code>."
+      );
+    }
+    const importHtml = importSteps.map(nextChk).join("\n");
 
-    const chatStepHtml = plan.want_chat_overlay
-      ? `
-        <section class="card">
-          <h2>Чат зрителей на экране</h2>
-          <p>Виджет чата уже стоит в позиции <strong>${escapeHtml(labelChatPos(plan.chat_position))}</strong>.</p>
-          <ol class="steps">
-            <li>${
-              plan.chat_widget_url
-                ? "Твоя ссылка на виджет чата уже вшита в источник «Чат зрителей»."
-                : plan.platform === "twitch"
-                  ? "Для Twitch мы уже прописали готовый прозрачный чат для канала <code>" + escapeHtml(safeChannel.toLowerCase()) + "</code>. Если твой логин Twitch отличается, поменяй имя после <code>channel=</code> в поле URL."
-                  : "Скопируй ссылку виджета чата в кабинете своей площадки или в Echo и вставь её в поле URL источника «Чат зрителей»."
-            }</li>
-            <li>${escapeHtml(analysis.monitor_tip)}</li>
-          </ol>
-        </section>
-      `
-      : `
-        <section class="card">
-          <h2>Удобство с экраном</h2>
-          <p>${escapeHtml(analysis.monitor_tip)}</p>
-        </section>
-      `;
+    // Step 3: Mic, camera & audio
+    const mediaSteps = [
+      escRu("В OBS открой «Настройки -> Аудио» и в пункте «Микрофон / доп. аудио» выбери свой реальный микрофон (") + escapeHtml(analysis.mic_label) + ").",
+      escRu("Скажи пару фраз обычным голосом: в микшере полоска «Микрофон» должна доходить до жёлтой зоны (-12..-6 дБ), а в тишине падать в ноль."),
+    ];
+    if (hasCamera) {
+      mediaSteps.push(
+        escRu("Открой сцену с камерой, дважды кликни по источнику «Камера» и выбери своё устройство (форма: ") +
+          escRu(labelCamShape(plan.camera_shape)) + escRu(", угол: ") + escRu(labelCorner(plan.camera_corner)) + ")."
+      );
+      if (hw.camera_type === "iphone_continuity" && !isMac) {
+        mediaSteps.push(escRu("Для подключения iPhone на твоей системе установи бесплатное приложение Camo или DroidCam и выбери его в свойствах камеры."));
+      }
+      if (plan.camera_shape === "rounded" || plan.camera_shape === "circle") {
+        mediaSteps.push(
+          escRu("Если углы камеры прямые: правый клик по камере -> Фильтры -> Маска камеры -> «Обзор» -> укажи ") +
+            "<code>assets/cam_mask_" + (plan.camera_shape === "circle" ? "circle" : "rounded") + ".png</code>."
+        );
+      }
+    }
+    const mediaHtml = mediaSteps.map(nextChk).join("\n");
+    const micFiltersHtml = micFilters
+      .map((f) => "<li><strong>" + escRu(f.name) + "</strong>: " + escRu(f.summary) + "</li>")
+      .join("\n");
 
-    const scenesRows = sceneMeta.scenes
+    // Step 4: Platform & stream key
+    const platSteps = [];
+    if (!plan.has_platform_account) {
+      platSteps.push(
+        escRu("Создай аккаунт на ") + escapeHtml(plat.name) + ": " +
+          '<a href="' + escapeHtml(plat.register_url) + '" target="_blank" rel="noopener">' + escapeHtml(plat.register_url) + "</a>."
+      );
+    }
+    platSteps.push(
+      escRu("Открой настройки ключа ") + escapeHtml(plat.name) + ": " +
+        '<a href="' + escapeHtml(plat.stream_key_url) + '" target="_blank" rel="noopener">' + escapeHtml(plat.stream_key_url) + "</a>" +
+        escRu(" (" + plat.stream_key_path + ").")
+    );
+    platSteps.push(escRu(plat.beginner_note));
+    platSteps.push(escRu("В OBS открой «Настройки -> Трансляция», вставь ключ в поле «Ключ потока» (никому его не показывай) и нажми «OK»."));
+    const platHtml = platSteps.map(nextChk).join("\n");
+
+    // Step 5 (optional): Donations
+    let donationsSectionHtml = "";
+    if (hasDonations) {
+      const svcName = plan.donation_service === "echo" ? "Echo" : "DonationAlerts";
+      const echoCtaHtml =
+        plan.donation_service === "echo"
+          ? '<div class="echo-card">' +
+            '<div class="echo-title">' + escRu("Донаты через Echo (echoplay.ru)") + "</div>" +
+            '<p class="echo-desc">' + escRu("Удобный вывод на российские карты и СБП, готовые алерты и простая привязка к OBS.") + "</p>" +
+            '<a class="btn-echo" href="' + escapeHtml(ECHO_REF_URL) + '" target="_blank" rel="noopener">' + escRu("Открыть Echo и зарегистрироваться") + "</a>" +
+            '<div class="echo-url">' + escRu("Прямая ссылка:") + ' <a href="' + escapeHtml(ECHO_REF_URL) + '" target="_blank" rel="noopener">' + escapeHtml(ECHO_REF_URL) + "</a></div>" +
+            "</div>"
+          : "";
+      const donSteps = plan.donation_widget_url
+        ? [
+            escRu("Твоя ссылка на виджет алертов (" + svcName + ") уже вшита в слой «Донаты (" + svcName + ")». Отправь тестовое оповещение в кабинете и проверь, что карточка и звук появились в OBS."),
+          ]
+        : [
+            escRu("Зайди в кабинет " + svcName + ", открой раздел «Виджеты -> Оповещения» и скопируй ссылку для OBS."),
+            escRu("В OBS сделай двойной клик по слою «Донаты (" + svcName + ")», вставь ссылку в поле URL и нажми «OK»."),
+            escRu("Отправь тестовый донат из кабинета и проверь громкость оповещения в наушниках."),
+          ];
+      donationsSectionHtml =
+        '<section class="card">' +
+        '<div class="card-head"><span class="step-badge">05</span>' +
+        "<h2>" + escRu("Шаг 5. Подключение донатов (" + svcName + ")") + "</h2></div>" +
+        echoCtaHtml +
+        '<div class="checklist">' + donSteps.map(nextChk).join("\n") + "</div>" +
+        "</section>";
+    }
+
+    // Step 5/6: Chat & monitors
+    const chatSteps = [];
+    if (plan.want_chat_overlay) {
+      if (plan.chat_widget_url) {
+        chatSteps.push(escRu("Ссылка на виджет чата уже вставлена в слой «Чат зрителей» (позиция: " + labelChatPos(plan.chat_position) + "). Напиши тестовое сообщение в чат своего канала и проверь отображение."));
+      } else if (plan.platform === "twitch") {
+        chatSteps.push(
+          escRu("Для Twitch уже прописан готовый прозрачный чат для канала ") + "<code>" + escapeHtml(safeChannel.toLowerCase()) + "</code>" +
+            escRu(". Если твой логин Twitch отличается, поменяй имя после ") + "<code>channel=</code>" + escRu(" в URL слоя «Чат зрителей».")
+        );
+      } else {
+        chatSteps.push(escRu("Слой «Чат зрителей» уже расположен (" + labelChatPos(plan.chat_position) + "). Возьми ссылку чат-виджета в кабинете Echo или площадки, дважды кликни по слою в OBS и вставь URL."));
+      }
+    }
+    chatSteps.push(escRu(analysis.monitor_tip));
+    const chatMonitorHtml = chatSteps.map(nextChk).join("\n");
+
+    const stepChatNum = hasDonations ? 6 : 5;
+    const stepHkNum = stepChatNum + 1;
+    const stepTestNum = stepHkNum + 1;
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    // Scenes & hotkeys
+    const scenesHtml = sceneMeta.scenes
       .map(
-        (s) => `
-          <tr>
-            <td><strong>${escapeHtml(s.name)}</strong></td>
-            <td><code>${escapeHtml(s.hotkey || "—")}</code></td>
-            <td>${escapeHtml(s.sources.map((src) => src.name).join(", "))}</td>
-          </tr>
-        `
+        (s) =>
+          "<li><strong>" + escRu(s.name) + "</strong>: " +
+          s.sources.map((src) => escRu(src.name)).join(", ") +
+          "</li>"
       )
-      .join("");
+      .join("\n");
 
-    const hotkeyRows = sceneMeta.hotkeys
-      .map(
-        (h) => `
-          <tr>
-            <td>${escapeHtml(h.action)}</td>
-            <td><code>${escapeHtml(h.keys)}</code></td>
-          </tr>
-        `
-      )
-      .join("");
+    const hkRowsHtml = sceneMeta.hotkeys
+      .map((h) => "<tr><td>" + escRu(h.action) + "</td><td><code>" + escapeHtml(h.keys) + "</code></td></tr>")
+      .join("\n");
 
-    const filterItems = micFilters
-      .map((f) => `<li><strong>${escapeHtml(f.name)}</strong>: ${escapeHtml(f.summary)}</li>`)
-      .join("");
+    // 3-minute test checklist
+    const testSteps = [
+      "Нажми «Начать запись» в OBS на 30 секунд: поговори в микрофон, попереключай сцены, открой игру или видео.",
+      "Останови запись и посмотри готовый файл: слышно ли голос чётко поверх игры/музыки, нет ли эха и лишнего шума.",
+      "Посмотри на нижнюю панель OBS: нагрузка на ЦП должна быть спокойной, а «Пропущено кадров» на отметке 0 (0.0%).",
+      "Проверь, что горячие клавиши переключения сцен и выключения микрофона срабатывают.",
+      "Готово: включай сцену старта и жми «Начать трансляцию».",
+    ];
+    const testHtml = testSteps.map((t) => nextChk(escRu(t))).join("\n");
+
+    const resLabel = encoder.resolution === "1920x1080" ? "1080p" : "720p";
+    const videoSummary = typographRu(resLabel + " " + encoder.fps + " FPS, " + encoder.bitrate_kbps + " кбит/с");
 
     const warningsHtml =
       analysis.warnings.length > 0
-        ? `<div class="notice"><strong>Важно под твой компьютер:</strong><ul>${analysis.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul></div>`
+        ? '<div class="notice"><strong>' + escRu("На что обратить внимание под твой компьютер:") + "</strong><ul>" +
+          analysis.warnings.map((w) => "<li>" + escRu(w) + "</li>").join("") +
+          "</ul></div>"
         : "";
-
-    const checklist = [
-      "OBS Studio скачан с obsproject.com и запущен",
-      "Архив распакован в постоянную папку (например, Документы/OBS_" + safeChannel + "), чтобы не потерялись маски и заставки",
-      "Профиль «" + profileName + "» импортирован и выбран в меню Профиль",
-      "Коллекция сцен «" + sceneMeta.collection_name + "» импортирована и выбрана в меню Коллекция сцен",
-      "Ключ трансляции " + plat.name + " вставлен в Настройки -> Трансляция",
-      "В микшере микрофон выбран вручную, при обычном голосе полоска доходит до жёлтой зоны (-12..-6 дБ), в паузах падает в ноль",
-      ...(hasCamera ? ["Камера выбрана и показывает чёткую картинку без лишних рамок"] : []),
-      ...(hasDonations ? ["Тестовый донат показался на экране OBS и слышен в наушниках"] : []),
-      "Сделана тестовая запись на 30 секунд (кнопка «Начать запись»), просмотрена: слышно голос, виден экран, картинка ровная",
-    ];
-
-    const checklistHtml = checklist
-      .map(
-        (text, i) => `
-          <label class="check-item">
-            <input type="checkbox" data-check-id="chk_${i}">
-            <span>${escapeHtml(text)}</span>
-          </label>
-        `
-      )
-      .join("");
 
     return `<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1016'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2338bdf8' stroke-width='2.2' opacity='0.6'/%3E%3C/svg%3E">
-  <title>Инструкция OBS для ${escapeHtml(plan.channel_name)}</title>
-  <style>
-    :root {
-      --bg: #0d1016;
-      --surface: #151a24;
-      --surface-2: #1c2331;
-      --border: #2a3345;
-      --text: #edf2f7;
-      --muted: #9aa7bd;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 28px 16px 64px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      line-height: 1.55;
-    }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    header {
-      background: linear-gradient(135deg, #131926, #182235);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 20px;
-    }
-    .eyebrow {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; }
-    h2 { margin: 0 0 14px; font-size: 20px; color: #f8fafc; }
-    p { margin: 0 0 12px; color: #d7e0ec; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .meta-box {
-      background: rgba(13, 16, 22, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .meta-label { font-size: 12px; color: var(--muted); }
-    .meta-val { font-size: 15px; font-weight: 700; margin-top: 2px; color: #fff; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      margin-bottom: 16px;
-    }
-    .accent-card {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--surface));
-    }
-    .notice {
-      background: rgba(251, 191, 36, 0.09);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-    .notice ul { margin: 8px 0 0 18px; padding: 0; }
-    ol.steps, ul.list { margin: 8px 0 0 20px; padding: 0; }
-    ol.steps li, ul.list li { margin-bottom: 8px; color: #dce4f0; }
-    code {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      color: #bae6fd;
-    }
-    a { color: var(--accent); }
-    .btn-primary {
-      display: inline-block;
-      background: var(--accent);
-      color: #06121f;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 11px 18px;
-      border-radius: 10px;
-      margin: 4px 0 8px;
-    }
-    .muted { color: var(--muted); font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .check-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
-    .check-item.done span { text-decoration: line-through; color: var(--muted); }
-    .progress-bar {
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 99px;
-      overflow: hidden;
-      margin: 10px 0 16px;
-    }
-    .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s ease; }
-    @media print {
-      body { background: #fff; color: #111; padding: 0; }
-      .card, header { background: #fff; border-color: #ccc; }
-      p, li, td { color: #222; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
+<title>Инструкция OBS: ${escapeHtml(plan.channel_name)}</title>
+<style>
+  :root {
+    --bg: #07080B;
+    --surface: #101218;
+    --surface-2: #161922;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #F2F4F8;
+    --muted: #9BA3B4;
+    --lime: #53FC18;
+    --ink-on-lime: #07080B;
+    --violet: #9146FF;
+    --cyan: #29D9FF;
+    --live: #FF2E54;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Golos Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--lime);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .brand-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live);
+    display: inline-block;
+  }
+  h1, h2 {
+    font-family: "Oswald", "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.15; font-weight: 700; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+  p { margin: 0 0 10px; color: var(--muted); text-wrap: pretty; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .meta-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .meta-label { font-size: 12px; color: var(--muted); display: block; }
+  .meta-val {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 3px;
+    display: block;
+  }
+  .notice {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(145, 70, 255, 0.45);
+    font-size: 14px;
+    color: var(--text);
+  }
+  .notice ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+  .notice li { margin-bottom: 4px; text-wrap: pretty; }
+  .progress-wrap {
+    margin-top: 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  #progress-label {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--lime);
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--lime);
+    transition: width 0.2s ease;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: rgba(145, 70, 255, 0.16);
+    border: 1px solid rgba(145, 70, 255, 0.5);
+    color: #C79BFF;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .chk-row:hover { border-color: rgba(145, 70, 255, 0.55); }
+  .chk-row input { position: absolute; opacity: 0; pointer-events: none; }
+  .chk-box {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    margin-top: 2px;
+    border-radius: 6px;
+    border: 2px solid var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--lime);
+    border-color: var(--lime);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    width: 5px;
+    height: 10px;
+    border: solid var(--ink-on-lime);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+  }
+  .chk-row input:checked ~ .chk-text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .chk-text { font-size: 15px; color: var(--text); text-wrap: pretty; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    color: var(--cyan);
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .echo-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(145, 70, 255, 0.48);
+    border-left: 3px solid var(--violet);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .echo-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; color: var(--text); }
+  .echo-desc { font-size: 14px; margin-bottom: 14px; color: var(--muted); text-wrap: pretty; }
+  .btn-echo {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--ink-on-lime);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .btn-echo:hover { text-decoration: none; filter: brightness(0.93); }
+  .echo-url { margin-top: 10px; font-size: 13px; color: var(--muted); word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  ul.plain { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+  ul.plain li { margin-bottom: 6px; font-size: 14px; text-wrap: pretty; }
+  ul.plain strong { color: var(--text); }
+  .footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; text-wrap: pretty; }
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 48px; }
+    .hero, .card { padding: 18px 16px; }
+    h1 { font-size: 26px; }
+    h2 { font-size: 19px; }
+  }
+  @media print {
+    body { background: #fff; color: #111; padding: 0; }
+    .card, .hero { border-color: #ccc; background: #fff; break-inside: avoid; }
+    .chk-row, .meta-item, .echo-card { background: #f8f8f8; }
+    .chk-text, h1, h2, .meta-val, .brand-name { color: #111; }
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="eyebrow">Персональная инструкция OBS Studio</div>
-      <h1>Готовый старт для канала ${escapeHtml(plan.channel_name)}</h1>
-      <p>${escapeHtml(analysis.summary)}</p>
-      <div class="meta-grid">
-        <div class="meta-box"><div class="meta-label">Система</div><div class="meta-val">${escapeHtml(osTitle)}</div></div>
-        <div class="meta-box"><div class="meta-label">Кодировщик</div><div class="meta-val">${escapeHtml(encoder.human_name)}</div></div>
-        <div class="meta-box"><div class="meta-label">Видео</div><div class="meta-val">${escapeHtml(encoder.resolution)} · ${encoder.fps} FPS</div></div>
-        <div class="meta-box"><div class="meta-label">Битрейт / Площадка</div><div class="meta-val">${encoder.bitrate_kbps} кбит/с · ${escapeHtml(plat.name)}</div></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-row">
+      <div class="brand-id">
+        ${BRAND_MARK_SVG}
+        <span class="brand-name">${escRu("OBS Старт: персональный гайд")}</span>
       </div>
-      ${warningsHtml}
-    </header>
+      <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span>${escapeHtml(plan.channel_name)}</span></span>
+    </div>
+    <h1>${escRu("Запуск стрима для канала " + plan.channel_name)}</h1>
+    <p>${escRu("Проходи шаги сверху вниз и отмечай галочками: прогресс сохраняется прямо в браузере, интернет для этой страницы не нужен.")}</p>
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-label">Система</span><span class="meta-val">${escapeHtml(osLabel)}</span></div>
+      <div class="meta-item"><span class="meta-label">Площадка</span><span class="meta-val">${escapeHtml(plat.name)}</span></div>
+      <div class="meta-item"><span class="meta-label">Видео</span><span class="meta-val">${escapeHtml(videoSummary)}</span></div>
+      <div class="meta-item"><span class="meta-label">Кодировщик</span><span class="meta-val">${escapeHtml(encoder.human_name)}</span></div>
+    </div>
+    ${warningsHtml}
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>${escRu("Готовность к первому эфиру")}</span>
+        <span id="progress-label">0 из 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </header>
 
-    <section class="card">
-      <h2>1. Подготовка системы (${escapeHtml(osTitle)})</h2>
-      <ol class="steps">
-        <li>Скачай и установи актуальную версию OBS Studio с <a href="https://obsproject.com/" target="_blank" rel="noopener">obsproject.com</a>.</li>
-        <li>Распакуй этот ZIP-архив целиком в постоянную папку (например, <code>Документы/OBS_${escapeHtml(safeChannel)}</code>) и оставь папку на месте.</li>
-        ${osPrepSteps}
-      </ol>
-    </section>
+  <section class="card">
+    <div class="card-head"><span class="step-badge">01</span><h2>${escRu("Шаг 1. " + osTitle)}</h2></div>
+    <div class="checklist">${osHtml}</div>
+  </section>
 
-    <section class="card">
-      <h2>2. Импорт профиля и сцен за 1 минуту</h2>
-      <ol class="steps">
-        <li>Открой OBS Studio. Если появится Мастер автонастройки, просто нажми «Отмена».</li>
-        <li>В верхнем меню нажми <strong>Профиль -> Импорт</strong> и выбери папку <code>profile/${escapeHtml(profileName)}</code>.</li>
-        <li>Снова открой меню <strong>Профиль</strong> и выбери <strong>${escapeHtml(profileName)}</strong>.</li>
-        <li>В верхнем меню нажми <strong>Коллекция сцен -> Импорт</strong>, выбери файл <code>${escapeHtml(sceneFilename)}</code> и нажми «Импорт».</li>
-        <li>Открой меню <strong>Коллекция сцен</strong> и переключись на <strong>${escapeHtml(sceneMeta.collection_name)}</strong>.</li>
-      </ol>
-    </section>
+  <section class="card">
+    <div class="card-head"><span class="step-badge">02</span><h2>${escRu("Шаг 2. Импорт профиля и коллекции сцен в OBS")}</h2></div>
+    <div class="checklist">${importHtml}</div>
+  </section>
 
-    <section class="card">
-      <h2>3. Ключ трансляции (${escapeHtml(plat.name)})</h2>
-      <ol class="steps">
-        ${
-          plan.has_platform_account
-            ? `<li>Открой страницу настроек трансляции ${escapeHtml(plat.name)}: <a href="${escapeHtml(plat.stream_key_url)}" target="_blank" rel="noopener">${escapeHtml(plat.stream_key_url)}</a>.</li>`
-            : `<li>Зарегистрируйся на ${escapeHtml(plat.name)}: <a href="${escapeHtml(plat.register_url)}" target="_blank" rel="noopener">${escapeHtml(plat.register_url)}</a>, затем перейди в настройки ключа: <a href="${escapeHtml(plat.stream_key_url)}" target="_blank" rel="noopener">${escapeHtml(plat.stream_key_url)}</a>.</li>`
-        }
-        <li>Где найти ключ: ${escapeHtml(plat.stream_key_path)}.</li>
-        <li>${escapeHtml(plat.beginner_note)}</li>
-        <li>В OBS открой <strong>Настройки -> Трансляция</strong>, вставь ключ в поле «Ключ потока» (никому его не показывай) и нажми «ОК».</li>
-      </ol>
-    </section>
+  <section class="card">
+    <div class="card-head"><span class="step-badge">03</span><h2>${escRu("Шаг 3. Микрофон, камера и звук")}</h2></div>
+    <div class="checklist">${mediaHtml}</div>
+    <ul class="plain">${micFiltersHtml}</ul>
+  </section>
 
-    ${camStepHtml}
+  <section class="card">
+    <div class="card-head"><span class="step-badge">04</span><h2>${escRu("Шаг 4. Площадка и ключ потока (" + plat.name + ")")}</h2></div>
+    <div class="checklist">${platHtml}</div>
+  </section>
 
-    <section class="card">
-      <h2>${hasCamera ? "5" : "4"}. Микрофон и обработка голоса</h2>
-      <p>На микрофон уже настроена цепочка из 4 фильтров под твой тип микрофона (${escapeHtml(analysis.mic_label)}):</p>
-      <ul class="list">${filterItems}</ul>
-      <ol class="steps">
-        <li>В OBS открой <strong>Настройки -> Аудио</strong> и в строке «Микрофон / доп. аудио» выбери свой реальный микрофон.</li>
-        <li>Скажи пару фраз обычным голосом: шкала в микшере должна доходить до жёлтой зоны (-12..-6 дБ).</li>
-        <li>Помолчи 3 секунды: индикатор должен падать в ноль без фонового шума.</li>
-      </ol>
-    </section>
+  ${donationsSectionHtml}
 
-    ${donStepHtml}
-    ${chatStepHtml}
+  <section class="card">
+    <div class="card-head"><span class="step-badge">${pad2(stepChatNum)}</span><h2>${escRu("Шаг " + stepChatNum + ". Чат и работа с мониторами")}</h2></div>
+    <div class="checklist">${chatMonitorHtml}</div>
+  </section>
 
-    <section class="card">
-      <h2>Сцены и горячие клавиши</h2>
-      <table>
-        <thead><tr><th>Сцена</th><th>Клавиши</th><th>Источники</th></tr></thead>
-        <tbody>${scenesRows}</tbody>
-      </table>
-      <h3 style="margin-top:20px;font-size:16px;">Таблица горячих клавиш</h3>
-      <table>
-        <thead><tr><th>Действие</th><th>Комбинация</th></tr></thead>
-        <tbody>${hotkeyRows}</tbody>
-      </table>
-    </section>
+  <section class="card">
+    <div class="card-head"><span class="step-badge">${pad2(stepHkNum)}</span><h2>${escRu("Шаг " + stepHkNum + ". Сцены и горячие клавиши")}</h2></div>
+    <ul class="plain">${scenesHtml}</ul>
+    <table>
+      <thead><tr><th>Действие</th><th>Клавиши</th></tr></thead>
+      <tbody>${hkRowsHtml}</tbody>
+    </table>
+  </section>
 
-    <section class="card">
-      <h2>Тестовый чек-лист за 3 минуты до первого эфира</h2>
-      <p class="muted" id="chk-summary">Отмечай шаги по ходу настройки, прогресс сохраняется в браузере.</p>
-      <div class="progress-bar"><div class="progress-fill" id="chk-fill"></div></div>
-      <div id="checklist">${checklistHtml}</div>
-    </section>
-  </div>
-  <script>
-    (function () {
-      var key = "obs_guide_chk_${escapeHtml(safeChannel)}";
-      var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-check-id]'));
-      var state = {};
-      try { state = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { state = {}; }
-      function updateUI() {
-        var done = 0;
-        boxes.forEach(function (box) {
-          var id = box.getAttribute("data-check-id");
-          box.checked = Boolean(state[id]);
-          if (box.checked) done += 1;
-          box.parentElement.classList.toggle("done", box.checked);
-        });
-        var pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
-        var fill = document.getElementById("chk-fill");
-        var sum = document.getElementById("chk-summary");
-        if (fill) fill.style.width = pct + "%";
-        if (sum) sum.textContent = "Готово " + done + " из " + boxes.length + " (" + pct + "%)";
-      }
-      boxes.forEach(function (box) {
-        box.addEventListener("change", function () {
-          state[box.getAttribute("data-check-id")] = box.checked;
-          try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
-          updateUI();
-        });
-      });
-      updateUI();
-    })();
-  </script>
+  <section class="card">
+    <div class="card-head"><span class="step-badge">${pad2(stepTestNum)}</span><h2>${escRu("Шаг " + stepTestNum + ". Тест на 3 минуты перед первым эфиром")}</h2></div>
+    <div class="checklist">${testHtml}</div>
+  </section>
+
+  <div class="footer">${escRu("Профиль " + profileName + " и коллекция " + sceneMeta.collection_name + " готовы к работе в OBS Studio 30+.")}</div>
+</div>
+<script>
+(function() {
+  const KEY = "obs_guide_state_${escapeHtml(safeChannel)}";
+  const inputs = Array.from(document.querySelectorAll('input[data-chk]'));
+  const label = document.getElementById('progress-label');
+  const fill = document.getElementById('progress-fill');
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  function refresh() {
+    const done = inputs.filter(function(i) { return i.checked; }).length;
+    const total = inputs.length || 1;
+    label.textContent = done + " из " + total;
+    fill.style.width = Math.round((done / total) * 100) + "%";
+  }
+  inputs.forEach(function(input) {
+    if (saved[input.dataset.chk]) input.checked = true;
+    input.addEventListener('change', function() {
+      saved[input.dataset.chk] = input.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      refresh();
+    });
+  });
+  refresh();
+})();
+</script>
 </body>
 </html>
 `;

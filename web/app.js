@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OBS Старт — Stage 1 MVP Frontend Wizard (Vanilla ES6)
+   OBS Старт — v2 Frontend Studio Console & Live Broadcast Monitor (ES6)
    Dual-mode: FastAPI REST backend (./api/*) OR browser client-engine.js
    (GitHub Pages / static fallback via window.StreamStartLocalEngine).
    ========================================================================== */
@@ -8,13 +8,27 @@
   'use strict';
 
   const STORAGE_KEY = 'obs_start_wizard_v1';
+  const MOTION_KEY = 'obs_start_motion';
 
   const STEPS = [
-    { id: 1, short: 'Компьютер', title: 'Твой компьютер и оборудование' },
-    { id: 2, short: 'Что потянет', title: 'Что потянет твоя система и выбор формата' },
-    { id: 3, short: 'Стрим и донаты', title: 'Платформа, донаты, чат и сцены' },
-    { id: 4, short: 'Проверка и оплата', title: 'Твой готовый профиль OBS и оплата' },
-    { id: 5, short: 'Архив и инструкция', title: 'Профиль готов! Забирай и запускай стрим' },
+    { id: 1, short: 'Компьютер', title: 'Твой компьютер и\u00A0оборудование' },
+    { id: 2, short: 'Что потянет', title: 'Что потянет твоя система и\u00A0выбор\u00A0формата' },
+    { id: 3, short: 'Стрим и\u00A0донаты', title: 'Платформа, донаты, чат и\u00A0сцены' },
+    { id: 4, short: 'Проверка и\u00A0оплата', title: 'Твой готовый профиль OBS и\u00A0оплата' },
+    { id: 5, short: 'Архив и\u00A0инструкция', title: 'Профиль готов! Забирай и\u00A0запускай\u00A0стрим' },
+  ];
+
+  const PREVIEW_SCENES = ['chat', 'game', 'movie', 'starting'];
+
+  const CHAT_FEED_POOL = [
+    { user: 'kris_tv', color: 'c-lime', badge: 'MOD', badgeCls: 'b-mod', text: 'картинка чёткая, 60 кадров ровно' },
+    { user: 'artem_gg', color: 'c-violet', badge: '7TV', badgeCls: 'b-7tv', text: 'звук вообще пушка, что за микрофон?' },
+    { user: 'misha_play', color: 'c-cyan', badge: 'VIP', badgeCls: 'b-vip', text: 'наконец стрим без мыла и лагов' },
+    { user: 'dima_gg', color: 'c-amber', badge: '', badgeCls: '', text: 'залетел на огонёк, чат работает' },
+    { user: 'lera_v', color: 'c-violet', badge: '7TV', badgeCls: 'b-7tv', text: 'оформление как у топов, кайф' },
+    { user: 'nikita_k', color: 'c-lime', badge: '', badgeCls: '', text: 'погнали в игру, вебка в углу идеально' },
+    { user: 'sasha_rx', color: 'c-cyan', badge: 'VIP', badgeCls: 'b-vip', text: 'голос чистый, клавиатуру не слышно' },
+    { user: 'denis_spb', color: 'c-amber', badge: '7TV', badgeCls: 'b-7tv', text: 'донаты Echo прилетели моментально' },
   ];
 
   /* Fallback catalog ensures immediate clarity and safe hydration */
@@ -25,8 +39,8 @@
     presets: [
       {
         id: 'mac_m1_8',
-        label: 'MacBook Air M1 8 ГБ',
-        subtitle: 'macOS, 8 ГБ, 1 экран',
+        label: 'MacBook Air M1 8\u00A0ГБ',
+        subtitle: 'macOS, 8\u00A0ГБ, 1\u00A0экран',
         hardware: {
           os: 'macos_apple_silicon',
           preset_id: 'mac_m1_8',
@@ -43,8 +57,8 @@
       },
       {
         id: 'mac_m2_16',
-        label: 'MacBook Pro M2/M3 16 ГБ',
-        subtitle: 'macOS, 16 ГБ, Retina',
+        label: 'MacBook Pro M2/M3 16\u00A0ГБ',
+        subtitle: 'macOS, 16\u00A0ГБ, Retina',
         hardware: {
           os: 'macos_apple_silicon',
           preset_id: 'mac_m2_16',
@@ -61,8 +75,8 @@
       },
       {
         id: 'win_rtx_mid',
-        label: 'ПК с RTX 3060 / 4060',
-        subtitle: 'Windows, 16 ГБ, NVENC',
+        label: 'ПК с\u00A0RTX 3060 / 4060',
+        subtitle: 'Windows, 16\u00A0ГБ, NVENC',
         hardware: {
           os: 'windows',
           preset_id: 'win_rtx_mid',
@@ -79,8 +93,8 @@
       },
       {
         id: 'win_gtx_entry',
-        label: 'ПК с GTX 1650 / 1660',
-        subtitle: 'Windows, 16 ГБ, GTX',
+        label: 'ПК с\u00A0GTX 1650 / 1660',
+        subtitle: 'Windows, 16\u00A0ГБ, GTX',
         hardware: {
           os: 'windows',
           preset_id: 'win_gtx_entry',
@@ -98,7 +112,7 @@
       {
         id: 'win_igpu_laptop',
         label: 'Обычный ноутбук Windows',
-        subtitle: 'Встроенная графика, 8 ГБ',
+        subtitle: 'Встроенная графика, 8\u00A0ГБ',
         hardware: {
           os: 'windows',
           preset_id: 'win_igpu_laptop',
@@ -116,10 +130,10 @@
     ],
     options: {
       os: [
-        { id: 'windows', label: 'Windows 10 / 11', sub: 'Игровые ПК и большинство ноутбуков' },
-        { id: 'macos_apple_silicon', label: 'macOS (Apple Silicon M1–M4)', sub: 'MacBook и Mac на чипах M1, M2, M3, M4' },
-        { id: 'macos_intel', label: 'macOS (Intel)', sub: 'Mac на процессоре Intel (до 2020 года)' },
-        { id: 'linux', label: 'Linux', sub: 'Ubuntu, Fedora, Arch и другие' },
+        { id: 'windows', label: 'Windows 10 / 11', sub: 'Игровые ПК и\u00A0большинство ноутбуков' },
+        { id: 'macos_apple_silicon', label: 'macOS (Apple Silicon M1-M4)', sub: 'MacBook и\u00A0Mac на\u00A0чипах M1, M2, M3, M4' },
+        { id: 'macos_intel', label: 'macOS (Intel)', sub: 'Mac на\u00A0процессоре Intel (до\u00A02020 года)' },
+        { id: 'linux', label: 'Linux', sub: 'Ubuntu, Fedora, Arch и\u00A0другие' },
       ],
       cpu_tier: [
         { id: 'entry', label: 'Начальный', sub: 'Core i3, Ryzen 3, офисный ноутбук' },
@@ -128,7 +142,7 @@
       ],
       apple_cpu_tier: [
         { id: 'apple_m1', label: 'Apple M1', sub: 'MacBook Air / Pro M1, Mac mini M1' },
-        { id: 'apple_m2_m3', label: 'Apple M2 / M3', sub: 'MacBook Air / Pro M2 и M3' },
+        { id: 'apple_m2_m3', label: 'Apple M2 / M3', sub: 'MacBook Air / Pro M2 и\u00A0M3' },
         { id: 'apple_m4_pro', label: 'Apple M4 / Pro / Max', sub: 'Новые M4 или чипы Pro / Max' },
       ],
       gpu_type: [
@@ -140,9 +154,9 @@
       ],
       ram_gb: [8, 16, 32, 64],
       monitors_count: [
-        { id: 1, label: '1 монитор', sub: 'Только экран ноутбука или один дисплей' },
-        { id: 2, label: '2 монитора', sub: 'Удобно держать чат и OBS сбоку' },
-        { id: 3, label: '3 и больше', sub: 'Свободное место под все окна' },
+        { id: 1, label: '1\u00A0монитор', sub: 'Только экран ноутбука или один дисплей' },
+        { id: 2, label: '2\u00A0монитора', sub: 'Удобно держать чат и\u00A0OBS сбоку' },
+        { id: 3, label: '3 и\u00A0больше', sub: 'Свободное место под\u00A0все окна' },
       ],
       monitor_resolution: [
         { id: '1920x1080', label: '1920x1080 (Full HD)' },
@@ -153,17 +167,17 @@
       ],
       camera_type: [
         { id: 'none', label: 'Нет камеры', sub: 'Стрим без вебки' },
-        { id: 'builtin', label: 'Встроенная в ноутбук', sub: 'Штатная камера экрана' },
-        { id: 'usb_1080p', label: 'USB вебка 1080p', sub: 'Logitech C920, StreamCam и аналоги' },
-        { id: 'usb_4k', label: 'USB вебка 4K', sub: 'Brio, Elgato Facecam Pro и аналоги' },
-        { id: 'iphone_continuity', label: 'iPhone как камера', sub: 'Через Continuity Camera или приложение' },
+        { id: 'builtin', label: 'Встроенная в\u00A0ноутбук', sub: 'Штатная камера экрана' },
+        { id: 'usb_1080p', label: 'USB вебка 1080p', sub: 'Logitech C920, StreamCam и\u00A0аналоги' },
+        { id: 'usb_4k', label: 'USB вебка 4K', sub: 'Brio, Elgato Facecam Pro и\u00A0аналоги' },
+        { id: 'iphone_continuity', label: 'iPhone как\u00A0камера', sub: 'Через Continuity Camera или приложение' },
         { id: 'dslr_capture', label: 'Фотоаппарат + карта захвата', sub: 'Sony / Canon через Cam Link' },
       ],
       mic_type: [
         { id: 'builtin', label: 'Встроенный', sub: 'Микрофон ноутбука' },
-        { id: 'headset', label: 'Гарнитура', sub: 'Наушники с микрофоном' },
-        { id: 'usb_condenser', label: 'USB конденсаторный', sub: 'Fifine, HyperX, Blue Yeti и аналоги' },
-        { id: 'usb_dynamic', label: 'USB динамический', sub: 'Shure MV7, Fifine K688 и аналоги' },
+        { id: 'headset', label: 'Гарнитура', sub: 'Наушники с\u00A0микрофоном' },
+        { id: 'usb_condenser', label: 'USB конденсаторный', sub: 'Fifine, HyperX, Blue Yeti и\u00A0аналоги' },
+        { id: 'usb_dynamic', label: 'USB динамический', sub: 'Shure MV7, Fifine K688 и\u00A0аналоги' },
         { id: 'xlr_interface', label: 'Профессиональный XLR', sub: 'Через звуковую карту' },
       ],
       camera_shape: [
@@ -194,30 +208,30 @@
         id: 'kick',
         label: 'Kick',
         register_url: 'https://kick.com/',
-        stream_key_hint: 'Панель создателя (Creator Dashboard) -> Настройки -> Ключ трансляции (Stream Key и URL).',
+        stream_key_hint: 'Панель создателя (Creator Dashboard) -> Настройки -> Ключ трансляции (Stream Key и\u00A0URL).',
       },
       {
         id: 'youtube',
         label: 'YouTube',
         register_url: 'https://studio.youtube.com/',
-        stream_key_hint: 'Творческая студия YouTube -> Начать трансляцию -> скопируй ключ трансляции. Активация первого эфира занимает до 24 часов.',
+        stream_key_hint: 'Творческая студия YouTube -> Начать трансляцию -> скопируй ключ трансляции. Активация первого эфира занимает до\u00A024 часов.',
       },
       {
         id: 'vkplay',
         label: 'VK Play Live',
         register_url: 'https://live.vkvideo.ru/',
-        stream_key_hint: 'Студия стримера -> Настройки трансляции -> RTMP URL и ключ потока.',
+        stream_key_hint: 'Студия стримера -> Настройки трансляции -> RTMP URL и\u00A0ключ потока.',
       },
       {
         id: 'telegram',
         label: 'Telegram',
         register_url: 'https://telegram.org/',
-        stream_key_hint: 'Открой свой канал -> Видеочат / Трансляция -> Транслировать через... -> скопируй URL сервера и ключ.',
+        stream_key_hint: 'Открой свой канал -> Видеочат / Трансляция -> Транслировать через... -> скопируй URL сервера и\u00A0ключ.',
       },
     ],
   };
 
-  /* Inline SVG Icon Library (zero emojis) */
+  /* Crisp Inline SVG Icons (Zero Emojis) */
   const ICONS = {
     cpu: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`,
     monitor: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
@@ -231,13 +245,13 @@
     sliders: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
     package: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
     check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
-    checkCircle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    checkCircle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
     alert: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
-    download: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-    external: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
-    arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
-    arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+    download: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+    external: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+    arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+    arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
     chevronRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
     file: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
     keyboard: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>`,
@@ -290,17 +304,333 @@
 
   let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
   let state = loadState();
-  let runtimeMode = 'pending'; // 'api' | 'local'
+  let runtimeMode = 'pending';
   let uiBusy = false;
   let zipDownloading = false;
   let globalError = '';
   let activeGuideBlobUrl = null;
+
+  /* Live Preview Monitor State */
+  let activePreviewScene = 'chat';
+  let countdownSeconds = 299; // 04:59
+  let chatCursor = 4;
+  let visibleChatItems = CHAT_FEED_POOL.slice(0, 4);
+  let viewerCount = 1248;
+  let timerIntervalId = null;
+  let chatIntervalId = null;
 
   const rootEl = document.getElementById('wizard-root');
   const stepperEl = document.getElementById('stepper');
   const mobileProgressEl = document.getElementById('mobile-progress');
   const globalAlertEl = document.getElementById('global-alert');
   const brandLinkEl = document.getElementById('brand-link');
+  const motionToggleBtn = document.getElementById('motion-toggle-btn');
+
+  /* ==========================================================================
+     Russian Typograph (Zero Dangling Prepositions per wrap-audit.js)
+     ========================================================================== */
+
+  const SHORT_WORD_RE = /(^|[\s(«"])(в|во|с|со|к|ко|у|о|об|и|а|но|не|ни|на|по|за|из|до|от|для|без|над|под|при|про|что|как|или|это|я|мы|вы|же|ли|бы) +/gi;
+
+  function typograph(str) {
+    if (str == null) return '';
+    let out = String(str);
+    // Replace middots if any arrive from external strings
+    out = out.replace(/\s*[•·]\s*/g, ' / ');
+    // Run twice to glue consecutive short words ("как у топов", "и в один")
+    out = out.replace(SHORT_WORD_RE, '$1$2\u00A0');
+    out = out.replace(SHORT_WORD_RE, '$1$2\u00A0');
+    // Glue opening quote + 1-2 letter word
+    out = out.replace(/(«[а-яёА-ЯЁ]{1,2}) +/g, '$1\u00A0');
+    // Glue numbers with units / currency / thousands
+    out = out.replace(/(\d) +(\d{3})\b/g, '$1\u00A0$2');
+    out = out.replace(/(\d+) +(₽|ГБ|FPS|Мбит\/с|кбит\/с|минут|минуты|секунд|дБ|монитор|монитора|мониторов|экран|экрана|шага|шагов|с\b)/gi, '$1\u00A0$2');
+    // Prevent orphan dash at start of line
+    out = out.replace(/ +([—–])/g, '\u00A0$1');
+    return out;
+  }
+
+  function typographHeading(str) {
+    let out = typograph(str);
+    // Prevent single short trailing word (<= 4 chars) on last line of headings
+    out = out.replace(/ +([^\s]{1,5})$/, '\u00A0$1');
+    return out;
+  }
+
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escText(val) {
+    return esc(typograph(val));
+  }
+
+  function escHead(val) {
+    return esc(typographHeading(val));
+  }
+
+  function formatRub(amount) {
+    const num = Number(amount) || 1490;
+    return `${num.toLocaleString('ru-RU').replace(/ /g, '\u00A0')}\u00A0₽`;
+  }
+
+  /* ==========================================================================
+     Motion Control (?motion=1, localStorage, Topbar Toggle)
+     ========================================================================== */
+
+  function isMotionEnabled() {
+    const doc = document.documentElement;
+    if (doc.classList.contains('force-motion')) return true;
+    if (doc.classList.contains('reduce-motion')) return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function syncMotionButton() {
+    if (!motionToggleBtn) return;
+    const on = isMotionEnabled();
+    motionToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function setMotionEnabled(enabled) {
+    const doc = document.documentElement;
+    if (enabled) {
+      doc.classList.add('force-motion');
+      doc.classList.remove('reduce-motion');
+      try { localStorage.setItem(MOTION_KEY, '1'); } catch {}
+    } else {
+      doc.classList.remove('force-motion');
+      doc.classList.add('reduce-motion');
+      try { localStorage.setItem(MOTION_KEY, '0'); } catch {}
+    }
+    syncMotionButton();
+    restartMonitorTimers();
+    const monitorEl = document.getElementById('live-monitor');
+    if (monitorEl && !enabled) {
+      monitorEl.style.transform = '';
+      monitorEl.classList.remove('is-tilting');
+    }
+  }
+
+  /* ==========================================================================
+     Live Broadcast Monitor Controller (Hero + Step 3 Sync)
+     ========================================================================== */
+
+  function getPreviewChannelName() {
+    const raw = String(state.stream_plan.channel_name || '').trim();
+    return raw || 'SHUMNIIV';
+  }
+
+  function getPreviewQualityChip() {
+    const enc = (state.preview && state.preview.encoder)
+      || (state.analysis && state.analysis.encoder_recommendation);
+    if (enc) {
+      const resShort = String(enc.resolution || '1920x1080').includes('720') ? '720p' : '1080p';
+      const fps = enc.fps || 60;
+      const name = String(enc.human_name || enc.obs_encoder_id || '');
+      let shortEnc = 'x264';
+      if (/nvenc/i.test(name)) shortEnc = 'NVENC';
+      else if (/apple|videotoolbox/i.test(name)) shortEnc = 'Apple VT';
+      else if (/amf/i.test(name)) shortEnc = 'AMD AMF';
+      else if (/qsv|quicksync/i.test(name)) shortEnc = 'QuickSync';
+      return `${resShort} ${fps}\u00A0FPS / ${shortEnc}`;
+    }
+    if (state.hardware.os === 'macos_apple_silicon') {
+      return Number(state.hardware.ram_gb) <= 8 ? '1080p 30\u00A0FPS / Apple VT' : '1080p 60\u00A0FPS / Apple VT';
+    }
+    if (state.hardware.gpu_type === 'nvidia_rtx' || state.hardware.gpu_type === 'nvidia_gtx') {
+      return '1080p 60\u00A0FPS / NVENC';
+    }
+    if (state.hardware.gpu_type === 'integrated') {
+      return '720p 30\u00A0FPS / x264';
+    }
+    return '1080p 60\u00A0FPS / HW';
+  }
+
+  function formatCountdown(sec) {
+    const s = Math.max(0, sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function renderLiveChat() {
+    const chatBox = document.getElementById('live-chat-messages');
+    if (!chatBox) return;
+    chatBox.innerHTML = visibleChatItems.map((m) => `
+      <div class="chat-msg">
+        ${m.badge ? `<span class="chat-badge ${m.badgeCls}">${esc(m.badge)}</span>` : ''}
+        <span class="chat-u ${m.color}">${esc(m.user)}</span>
+        <span>${escText(m.text)}</span>
+      </div>
+    `).join('');
+  }
+
+  function updateLiveMonitor() {
+    const monitorEl = document.getElementById('live-monitor');
+    if (!monitorEl) return;
+
+    monitorEl.dataset.scene = activePreviewScene;
+
+    const channel = getPreviewChannelName();
+    const chEl = document.getElementById('monitor-channel-name');
+    const stChEl = document.getElementById('starting-channel-name');
+    if (chEl) chEl.textContent = channel;
+    if (stChEl) stChEl.textContent = channel;
+
+    const qualityEl = document.getElementById('monitor-quality');
+    if (qualityEl) qualityEl.textContent = getPreviewQualityChip();
+
+    const viewersEl = document.getElementById('monitor-viewers');
+    if (viewersEl) viewersEl.textContent = viewerCount.toLocaleString('ru-RU').replace(/ /g, '\u00A0');
+
+    const timerEl = document.getElementById('starting-timer');
+    if (timerEl) timerEl.textContent = formatCountdown(countdownSeconds);
+
+    // Toggle scene layers
+    monitorEl.querySelectorAll('[data-layer]').forEach((layer) => {
+      layer.classList.toggle('is-active', layer.dataset.layer === activePreviewScene);
+    });
+
+    // Toggle scene buttons
+    monitorEl.querySelectorAll('[data-preview-scene]').forEach((btn) => {
+      const isCur = btn.dataset.previewScene === activePreviewScene;
+      btn.classList.toggle('is-active', isCur);
+      btn.setAttribute('aria-selected', isCur ? 'true' : 'false');
+    });
+
+    // Dynamic PiP webcam on Game & Movie scenes
+    const pipEl = document.getElementById('monitor-pip-cam');
+    const hasCamera = state.hardware.camera_type !== 'none';
+    const showPip = hasCamera && (activePreviewScene === 'game' || activePreviewScene === 'movie');
+    if (pipEl) {
+      pipEl.hidden = !showPip;
+      pipEl.className = `pip-cam corner-${state.stream_plan.camera_corner || 'bottom_right'} shape-${state.stream_plan.camera_shape || 'rounded'}`;
+    }
+
+    // Echo donation alert & pinned card
+    const wantDonations = Boolean(state.stream_plan.want_donations);
+    const echoAlert = document.getElementById('monitor-echo-alert');
+    if (echoAlert) {
+      echoAlert.hidden = !wantDonations || activePreviewScene === 'starting';
+    }
+    const pinnedEcho = document.getElementById('chat-pinned-echo');
+    if (pinnedEcho) {
+      pinnedEcho.hidden = !wantDonations;
+    }
+
+    // On-screen chat overlay on Game & Movie scenes
+    const stageChat = document.getElementById('monitor-stage-chat');
+    const showStageChat = Boolean(state.stream_plan.want_chat_overlay)
+      && (activePreviewScene === 'game' || activePreviewScene === 'movie');
+    if (stageChat) {
+      stageChat.hidden = !showStageChat;
+      stageChat.className = `stage-chat-overlay pos-${state.stream_plan.chat_position || 'bottom_left'}`;
+    }
+
+    // Mic VU meter on active live scenes (hidden on starting screen)
+    const vuEl = document.getElementById('monitor-mic-vu');
+    if (vuEl) {
+      vuEl.hidden = activePreviewScene === 'starting';
+    }
+  }
+
+  function setPreviewScene(sceneId) {
+    if (!PREVIEW_SCENES.includes(sceneId)) return;
+    activePreviewScene = sceneId;
+    updateLiveMonitor();
+  }
+
+  function cyclePreviewScene() {
+    const idx = PREVIEW_SCENES.indexOf(activePreviewScene);
+    const next = PREVIEW_SCENES[(idx + 1) % PREVIEW_SCENES.length];
+    setPreviewScene(next);
+  }
+
+  function restartMonitorTimers() {
+    if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+    if (chatIntervalId) { clearInterval(chatIntervalId); chatIntervalId = null; }
+
+    if (!isMotionEnabled()) return;
+
+    timerIntervalId = setInterval(() => {
+      countdownSeconds = countdownSeconds > 0 ? countdownSeconds - 1 : 299;
+      const timerEl = document.getElementById('starting-timer');
+      if (timerEl) timerEl.textContent = formatCountdown(countdownSeconds);
+
+      // Gentle viewer fluctuation
+      if (countdownSeconds % 5 === 0) {
+        const delta = ((countdownSeconds % 3) - 1) * 3;
+        viewerCount = Math.max(1210, Math.min(1320, viewerCount + delta));
+        const viewersEl = document.getElementById('monitor-viewers');
+        if (viewersEl) viewersEl.textContent = viewerCount.toLocaleString('ru-RU').replace(/ /g, '\u00A0');
+      }
+    }, 1000);
+
+    chatIntervalId = setInterval(() => {
+      const nextMsg = CHAT_FEED_POOL[chatCursor % CHAT_FEED_POOL.length];
+      chatCursor += 1;
+      visibleChatItems = [...visibleChatItems.slice(-3), nextMsg];
+      renderLiveChat();
+    }, 3200);
+  }
+
+  function bindHeroEvents() {
+    const startBtn = document.getElementById('hero-start-btn');
+    if (startBtn) {
+      startBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const consoleEl = document.getElementById('wizard-console');
+        if (consoleEl) consoleEl.scrollIntoView({ behavior: isMotionEnabled() ? 'smooth' : 'auto', block: 'start' });
+      });
+    }
+
+    const cycleBtn = document.getElementById('hero-cycle-scene-btn');
+    if (cycleBtn) {
+      cycleBtn.addEventListener('click', () => {
+        cyclePreviewScene();
+      });
+    }
+
+    document.querySelectorAll('[data-preview-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setPreviewScene(btn.dataset.previewScene);
+      });
+    });
+
+    if (motionToggleBtn) {
+      motionToggleBtn.addEventListener('click', () => {
+        setMotionEnabled(!isMotionEnabled());
+      });
+    }
+
+    // Desktop mouse-only subtle 3D tilt (<= 4.5 deg) & cursor sheen when motion enabled
+    const monitorEl = document.getElementById('live-monitor');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (monitorEl && finePointer.matches) {
+      monitorEl.addEventListener('pointermove', (e) => {
+        if (!isMotionEnabled() || e.pointerType !== 'mouse') return;
+        const rect = monitorEl.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 7.5; // max +/- 3.75 deg
+        const ry = (px - 0.5) * 8.5; // max +/- 4.25 deg
+        monitorEl.classList.add('is-tilting');
+        monitorEl.style.setProperty('--mx', `${Math.round(px * 100)}%`);
+        monitorEl.style.setProperty('--my', `${Math.round(py * 100)}%`);
+        monitorEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+
+      monitorEl.addEventListener('pointerleave', () => {
+        monitorEl.classList.remove('is-tilting');
+        monitorEl.style.transform = '';
+      });
+    }
+  }
 
   /* ==========================================================================
      Runtime Mode Detection & Unified Data Layer (REST API / Local Engine)
@@ -341,7 +671,7 @@
         }
       }
     } catch {
-      // Backend unreachable or timed out -> fall back to browser engine
+      // Fall back to local engine
     } finally {
       clearTimeout(timer);
     }
@@ -540,20 +870,6 @@
     }
   }
 
-  function escapeHtml(val) {
-    return String(val == null ? '' : val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function formatRub(amount) {
-    const num = Number(amount) || 1490;
-    return `${num.toLocaleString('ru-RU')} ₽`;
-  }
-
   function sanitizeHardware(hw) {
     const isApple = hw.os === 'macos_apple_silicon';
     return {
@@ -678,7 +994,7 @@
     globalAlertEl.innerHTML = `
       <div class="global-alert-body">
         <span class="callout-icon">${ICONS.alert}</span>
-        <span>${escapeHtml(globalError)}</span>
+        <span>${escText(globalError)}</span>
       </div>
       <button type="button" class="global-alert-close" id="dismiss-alert-btn" aria-label="Закрыть сообщение">Закрыть</button>
     `;
@@ -686,7 +1002,14 @@
     if (btn) btn.addEventListener('click', clearError);
   }
 
-  function goToStep(stepNum) {
+  function scrollToConsole() {
+    const el = document.getElementById('wizard-console');
+    if (el) {
+      el.scrollIntoView({ behavior: isMotionEnabled() ? 'smooth' : 'auto', block: 'start' });
+    }
+  }
+
+  function goToStep(stepNum, shouldScroll = true) {
     const target = Number(stepNum);
     if (target < 1 || target > 5) return;
     if (target >= 2 && !state.analysis) return;
@@ -702,7 +1025,7 @@
     clearError();
     saveState();
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (shouldScroll) scrollToConsole();
   }
 
   function canJumpToStep(stepId) {
@@ -737,7 +1060,7 @@
           aria-current="${isActive ? 'step' : 'false'}"
         >
           <span class="step-num">${isDone ? ICONS.check : s.id}</span>
-          <span>${escapeHtml(s.short)}</span>
+          <span>${esc(s.short)}</span>
         </button>
         ${sep}
       `;
@@ -753,8 +1076,8 @@
     const pct = Math.round((state.step / STEPS.length) * 100);
     mobileProgressEl.innerHTML = `
       <div class="mobile-progress-row">
-        <span class="mobile-progress-title">${escapeHtml(cur.short)}</span>
-        <span class="mobile-progress-step">Шаг ${state.step} из ${STEPS.length}</span>
+        <span class="mobile-progress-title">${esc(cur.short)}</span>
+        <span class="mobile-progress-step">0${state.step} / 0${STEPS.length}</span>
       </div>
       <div class="mobile-progress-track" role="progressbar" aria-valuenow="${state.step}" aria-valuemin="1" aria-valuemax="${STEPS.length}">
         <div class="mobile-progress-fill" style="width: ${pct}%"></div>
@@ -775,9 +1098,12 @@
     return `
       <section class="step-view" data-step="1">
         <div class="step-header">
-          <div class="step-eyebrow">Шаг 1 из 5</div>
-          <h1 class="step-title">Твой компьютер и оборудование</h1>
-          <p class="step-lead">Выбери готовый вариант под свой комп или укажи параметры вручную. Мы проверим запас мощности и подберём рабочие настройки OBS без лишних зависаний.</p>
+          <div class="step-counter">
+            <span>01 / 05</span>
+            <span class="step-counter-label">Компьютер и\u00A0оборудование</span>
+          </div>
+          <h2 class="step-title">${escHead('Твой компьютер и оборудование')}</h2>
+          <p class="step-lead">${escText('Выбери похожий пресет или укажи параметры вручную. Проверим запас мощности и подберём рабочие настройки OBS без лишних зависаний.')}</p>
         </div>
 
         <div class="stack">
@@ -786,8 +1112,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.zap}</span>
                 <div>
-                  <h2 class="card-title">Быстрый выбор компьютера</h2>
-                  <p class="card-subtitle">Нажми на похожий вариант, все поля ниже заполнятся сами. Потом можно поправить любую мелочь.</p>
+                  <h3 class="card-title">${escHead('Быстрый выбор компьютера')}</h3>
+                  <p class="card-subtitle">${escText('Нажми на похожий вариант, все поля ниже заполнятся сами. Потом можно поправить любую мелочь.')}</p>
                 </div>
               </div>
             </div>
@@ -796,17 +1122,17 @@
                 <button
                   type="button"
                   class="preset-btn ${hw.preset_id === p.id ? 'is-selected' : ''}"
-                  data-preset-id="${escapeHtml(p.id)}"
+                  data-preset-id="${esc(p.id)}"
                 >
-                  <span class="preset-title">${escapeHtml(p.label)}</span>
-                  ${p.subtitle ? `<span class="preset-meta">${escapeHtml(p.subtitle)}</span>` : ''}
+                  <span class="preset-title">${escText(p.label)}</span>
+                  ${p.subtitle ? `<span class="preset-meta">${escText(p.subtitle)}</span>` : ''}
                 </button>
               `).join('')}
             </div>
             ${state.presetFeedback ? `
               <div class="preset-feedback">
                 ${ICONS.check}
-                <span>${escapeHtml(state.presetFeedback)}</span>
+                <span>${escText(state.presetFeedback)}</span>
               </div>
             ` : ''}
           </div>
@@ -816,8 +1142,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.laptop}</span>
                 <div>
-                  <h2 class="card-title">Операционная система</h2>
-                  <p class="card-subtitle">От системы зависят встроенные источники захвата и кодировщик видео в OBS.</p>
+                  <h3 class="card-title">${escHead('Операционная система')}</h3>
+                  <p class="card-subtitle">${escText('От системы зависят встроенные источники захвата и кодировщик видео в OBS.')}</p>
                 </div>
               </div>
             </div>
@@ -827,10 +1153,10 @@
                   type="button"
                   class="choice-card ${hw.os === item.id ? 'is-selected' : ''}"
                   data-hw-field="os"
-                  data-hw-value="${escapeHtml(item.id)}"
+                  data-hw-value="${esc(item.id)}"
                 >
-                  <span class="choice-card-title">${escapeHtml(item.label)}</span>
-                  <span class="choice-card-sub">${escapeHtml(item.sub || '')}</span>
+                  <span class="choice-card-title">${escText(item.label)}</span>
+                  <span class="choice-card-sub">${escText(item.sub || '')}</span>
                 </button>
               `).join('')}
             </div>
@@ -841,8 +1167,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.cpu}</span>
                 <div>
-                  <h2 class="card-title">Железо и интернет</h2>
-                  <p class="card-subtitle">Нужно, чтобы рассчитать кодировщик, разрешение, частоту кадров и стабильный битрейт.</p>
+                  <h3 class="card-title">${escHead('Железо и интернет')}</h3>
+                  <p class="card-subtitle">${escText('Нужно, чтобы рассчитать кодировщик, разрешение, частоту кадров и стабильный битрейт.')}</p>
                 </div>
               </div>
             </div>
@@ -853,7 +1179,7 @@
                 ${isAppleSilicon ? `
                   <div class="locked-info">
                     ${ICONS.info}
-                    <span>На Mac с чипами Apple Silicon работает встроенный аппаратный кодировщик <strong>Apple VideoToolbox</strong>. Отдельную видеокарту выбирать не нужно.</span>
+                    <span>${escText('На Mac с чипами Apple Silicon работает встроенный аппаратный кодировщик')} <strong>Apple VideoToolbox</strong>. ${escText('Отдельную видеокарту выбирать не нужно.')}</span>
                   </div>
                 ` : `
                   <div class="choice-grid">
@@ -862,10 +1188,10 @@
                         type="button"
                         class="choice-card ${hw.gpu_type === g.id ? 'is-selected' : ''}"
                         data-hw-field="gpu_type"
-                        data-hw-value="${escapeHtml(g.id)}"
+                        data-hw-value="${esc(g.id)}"
                       >
-                        <span class="choice-card-title">${escapeHtml(g.label)}</span>
-                        <span class="choice-card-sub">${escapeHtml(g.sub || '')}</span>
+                        <span class="choice-card-title">${escText(g.label)}</span>
+                        <span class="choice-card-sub">${escText(g.sub || '')}</span>
                       </button>
                     `).join('')}
                   </div>
@@ -874,13 +1200,13 @@
 
               ${!isAppleSilicon ? `
                 <div class="field field-full">
-                  <label class="field-label" for="gpu-model-input">Модель видеокарты (если знаешь, необязательно)</label>
+                  <label class="field-label" for="gpu-model-input">${escText('Модель видеокарты (если знаешь, необязательно)')}</label>
                   <input
                     id="gpu-model-input"
                     type="text"
                     class="text-input"
                     placeholder="Например: RTX 4060, GTX 1660 Super, RX 6600"
-                    value="${escapeHtml(hw.gpu_model || '')}"
+                    value="${esc(hw.gpu_model || '')}"
                   >
                 </div>
               ` : ''}
@@ -893,10 +1219,10 @@
                       type="button"
                       class="choice-card ${hw.cpu_tier === c.id ? 'is-selected' : ''}"
                       data-hw-field="cpu_tier"
-                      data-hw-value="${escapeHtml(c.id)}"
+                      data-hw-value="${esc(c.id)}"
                     >
-                      <span class="choice-card-title">${escapeHtml(c.label)}</span>
-                      <span class="choice-card-sub">${escapeHtml(c.sub || '')}</span>
+                      <span class="choice-card-title">${escText(c.label)}</span>
+                      <span class="choice-card-sub">${escText(c.sub || '')}</span>
                     </button>
                   `).join('')}
                 </div>
@@ -913,18 +1239,18 @@
                       data-hw-value="${gb}"
                       data-hw-type="number"
                     >
-                      ${gb} ГБ
+                      ${gb}\u00A0ГБ
                     </button>
                   `).join('')}
                 </div>
               </div>
 
               <div class="field">
-                <div class="field-label">Скорость отдачи интернета (Upload)</div>
+                <div class="field-label">${escText('Скорость отдачи интернета (Upload)')}</div>
                 <div class="slider-box">
                   <div class="slider-top">
-                    <span class="field-hint">Влияет на чёткость и стабильность потока</span>
-                    <span class="slider-value" id="upload-mbps-value">${Number(hw.upload_mbps) || 50} Мбит/с</span>
+                    <span class="field-hint">${escText('Влияет на чёткость и стабильность потока')}</span>
+                    <span class="slider-value" id="upload-mbps-value">${Number(hw.upload_mbps) || 50}\u00A0Мбит/с</span>
                   </div>
                   <input
                     id="upload-mbps-slider"
@@ -943,12 +1269,12 @@
                         class="pill-btn ${Number(hw.upload_mbps) === val ? 'is-selected' : ''}"
                         data-upload-pick="${val}"
                       >
-                        ${val === 200 ? '200+ Мбит/с' : `${val} Мбит/с`}
+                        ${val === 200 ? '200+\u00A0Мбит/с' : `${val}\u00A0Мбит/с`}
                       </button>
                     `).join('')}
                   </div>
                 </div>
-                <p class="field-hint">Смотри именно число Upload (Отдача). Проверить за 15 секунд можно на <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a>.</p>
+                <p class="field-hint">${escText('Смотри именно число Upload (Отдача). Проверить за 15 секунд можно на')}\u00A0<a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a>.</p>
               </div>
             </div>
           </div>
@@ -958,14 +1284,14 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.monitor}</span>
                 <div>
-                  <h2 class="card-title">Мониторы</h2>
-                  <p class="card-subtitle">Если монитор один, подскажем удобную схему, чтобы видеть чат во время эфира.</p>
+                  <h3 class="card-title">Мониторы</h3>
+                  <p class="card-subtitle">${escText('Если монитор один, подскажем удобную схему, чтобы видеть чат во время эфира.')}</p>
                 </div>
               </div>
             </div>
             <div class="field-grid">
               <div class="field field-full">
-                <div class="field-label">Сколько мониторов подключено</div>
+                <div class="field-label">${escText('Сколько мониторов подключено')}</div>
                 <div class="choice-grid choice-grid-3">
                   ${catalog.options.monitors_count.map((m) => `
                     <button
@@ -975,24 +1301,24 @@
                       data-hw-value="${m.id}"
                       data-hw-type="number"
                     >
-                      <span class="choice-card-title">${escapeHtml(m.label)}</span>
-                      <span class="choice-card-sub">${escapeHtml(m.sub || '')}</span>
+                      <span class="choice-card-title">${escText(m.label)}</span>
+                      <span class="choice-card-sub">${escText(m.sub || '')}</span>
                     </button>
                   `).join('')}
                 </div>
               </div>
 
               <div class="field field-full">
-                <div class="field-label">Разрешение основного экрана</div>
+                <div class="field-label">${escText('Разрешение основного экрана')}</div>
                 <div class="pill-row">
                   ${catalog.options.monitor_resolution.map((r) => `
                     <button
                       type="button"
                       class="pill-btn ${hw.monitor_resolution === r.id ? 'is-selected' : ''}"
                       data-hw-field="monitor_resolution"
-                      data-hw-value="${escapeHtml(r.id)}"
+                      data-hw-value="${esc(r.id)}"
                     >
-                      ${escapeHtml(r.label)}
+                      ${escText(r.label)}
                     </button>
                   `).join('')}
                 </div>
@@ -1005,8 +1331,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.camera}</span>
                 <div>
-                  <h2 class="card-title">Камера и микрофон</h2>
-                  <p class="card-subtitle">Подберём правильную цепочку фильтров для голоса и добавим камеру, если она есть.</p>
+                  <h3 class="card-title">${escHead('Камера и микрофон')}</h3>
+                  <p class="card-subtitle">${escText('Подберём правильную цепочку фильтров для голоса и добавим камеру, если она есть.')}</p>
                 </div>
               </div>
             </div>
@@ -1019,10 +1345,10 @@
                       type="button"
                       class="choice-card ${hw.camera_type === c.id ? 'is-selected' : ''}"
                       data-hw-field="camera_type"
-                      data-hw-value="${escapeHtml(c.id)}"
+                      data-hw-value="${esc(c.id)}"
                     >
-                      <span class="choice-card-title">${escapeHtml(c.label)}</span>
-                      <span class="choice-card-sub">${escapeHtml(c.sub || '')}</span>
+                      <span class="choice-card-title">${escText(c.label)}</span>
+                      <span class="choice-card-sub">${escText(c.sub || '')}</span>
                     </button>
                   `).join('')}
                 </div>
@@ -1036,10 +1362,10 @@
                       type="button"
                       class="choice-card ${hw.mic_type === m.id ? 'is-selected' : ''}"
                       data-hw-field="mic_type"
-                      data-hw-value="${escapeHtml(m.id)}"
+                      data-hw-value="${esc(m.id)}"
                     >
-                      <span class="choice-card-title">${escapeHtml(m.label)}</span>
-                      <span class="choice-card-sub">${escapeHtml(m.sub || '')}</span>
+                      <span class="choice-card-title">${escText(m.label)}</span>
+                      <span class="choice-card-sub">${escText(m.sub || '')}</span>
                     </button>
                   `).join('')}
                 </div>
@@ -1122,7 +1448,7 @@
         const num = Number(e.target.value) || 50;
         state.hardware.upload_mbps = num;
         state.hardware.preset_id = 'custom';
-        if (sliderVal) sliderVal.textContent = `${num} Мбит/с`;
+        if (sliderVal) sliderVal.textContent = `${num}\u00A0Мбит/с`;
         rootEl.querySelectorAll('[data-upload-pick]').forEach((p) => {
           p.classList.toggle('is-selected', Number(p.dataset.uploadPick) === num);
         });
@@ -1177,7 +1503,7 @@
     } finally {
       uiBusy = false;
       render();
-      if (state.step === 2) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.step === 2) scrollToConsole();
     }
   }
 
@@ -1207,11 +1533,11 @@
   function tierMeta(tier) {
     switch (tier) {
       case 'pro':
-        return { label: 'Запас с головой', cls: 'badge-good' };
+        return { label: 'Запас с\u00A0головой', cls: 'badge-good' };
       case 'strong':
         return { label: 'Уверенная система', cls: 'badge-good' };
       case 'mid':
-        return { label: 'Рабочий средний уровень', cls: 'badge-accent' };
+        return { label: 'Рабочий средний уровень', cls: 'badge-violet' };
       default:
         return { label: 'Стартовый уровень', cls: 'badge-warn' };
     }
@@ -1222,7 +1548,7 @@
       return { label: customLabel || 'Потянет отлично', cls: 'badge-good' };
     }
     if (status === 'possible_with_limits') {
-      return { label: customLabel || 'С ограничениями', cls: 'badge-warn' };
+      return { label: customLabel || 'С\u00A0ограничениями', cls: 'badge-warn' };
     }
     return { label: customLabel || 'Тяжело для этой системы', cls: 'badge-bad' };
   }
@@ -1249,36 +1575,39 @@
     return `
       <section class="step-view" data-step="2">
         <div class="step-header">
-          <div class="step-eyebrow">Шаг 2 из 5</div>
-          <h1 class="step-title">Что потянет твоя система и выбор формата</h1>
-          <p class="step-lead">Вот честный разбор твоего компьютера и оптимальные настройки OBS. Ниже отметь форматы, которые хочешь вести.</p>
+          <div class="step-counter">
+            <span>02 / 05</span>
+            <span class="step-counter-label">Разбор системы и\u00A0форматы</span>
+          </div>
+          <h2 class="step-title">${escHead('Что потянет твоя система и выбор формата')}</h2>
+          <p class="step-lead">${escText('Честный разбор твоего компьютера и оптимальные настройки OBS. Ниже отметь форматы, которые планируешь вести.')}</p>
         </div>
 
         <div class="stack">
-          <div class="card card-accent">
-            <span class="badge ${tier.cls}">${escapeHtml(a.tier_label || tier.label)}</span>
-            <h2 class="verdict-headline">${escapeHtml(a.headline || 'Система готова к стримам')}</h2>
-            <p class="verdict-summary">${escapeHtml(a.summary || '')}</p>
+          <div class="card card-verdict">
+            <span class="badge ${tier.cls}">${escText(a.tier_label || tier.label)}</span>
+            <h3 class="verdict-headline">${escHead(a.headline || 'Система готова к стримам')}</h3>
+            <p class="verdict-summary">${escText(a.summary || '')}</p>
 
             <div class="stats-strip">
               <div class="stat-box">
                 <div class="stat-label">Кодировщик</div>
-                <div class="stat-val">${escapeHtml(enc.human_name || enc.obs_encoder_id || 'Авто')}</div>
-                ${enc.preset_note ? `<div class="stat-sub">${escapeHtml(enc.preset_note)}</div>` : ''}
+                <div class="stat-val">${esc(enc.human_name || enc.obs_encoder_id || 'Авто')}</div>
+                ${enc.preset_note ? `<div class="stat-sub">${escText(enc.preset_note)}</div>` : ''}
               </div>
               <div class="stat-box">
                 <div class="stat-label">Картинка</div>
-                <div class="stat-val">${escapeHtml(enc.resolution || '1920x1080')} · ${escapeHtml(enc.fps || 60)} FPS</div>
-                ${enc.base_canvas ? `<div class="stat-sub">Холст: ${escapeHtml(enc.base_canvas)}</div>` : ''}
+                <div class="stat-val">${esc(enc.resolution || '1920x1080')} / ${esc(enc.fps || 60)}\u00A0FPS</div>
+                ${enc.base_canvas ? `<div class="stat-sub">Холст: ${esc(enc.base_canvas)}</div>` : ''}
               </div>
               <div class="stat-box">
                 <div class="stat-label">Битрейт видео</div>
-                <div class="stat-val">${escapeHtml(enc.bitrate_kbps || 4500)} кбит/с</div>
-                <div class="stat-sub">${escapeHtml(enc.rate_control || 'CBR')}${enc.keyint_sec ? `, ключ. кадр ${enc.keyint_sec} с` : ''}</div>
+                <div class="stat-val">${esc(enc.bitrate_kbps || 4500)}\u00A0кбит/с</div>
+                <div class="stat-sub">${esc(enc.rate_control || 'CBR')}${enc.keyint_sec ? `, ключ. кадр ${enc.keyint_sec}\u00A0с` : ''}</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Звук</div>
-                <div class="stat-val">${escapeHtml(enc.audio_bitrate_kbps || 160)} кбит/с</div>
+                <div class="stat-val">${esc(enc.audio_bitrate_kbps || 160)}\u00A0кбит/с</div>
                 <div class="stat-sub">${micChain.length ? `Фильтров голоса: ${micChain.length}` : 'Базовая обработка'}</div>
               </div>
             </div>
@@ -1287,8 +1616,8 @@
               <div class="callout callout-info" style="margin-top: 16px;">
                 <span class="callout-icon">${ICONS.monitor}</span>
                 <div>
-                  <div class="callout-title">Совет по экрану (${Number(state.hardware.monitors_count) === 1 ? '1 монитор' : `${state.hardware.monitors_count} монитора`})</div>
-                  <div>${escapeHtml(monitorTipText)}</div>
+                  <div class="callout-title">${escText(`Совет по экрану (${Number(state.hardware.monitors_count) === 1 ? '1 монитор' : `${state.hardware.monitors_count} монитора`})`)}</div>
+                  <div>${escText(monitorTipText)}</div>
                 </div>
               </div>
             ` : ''}
@@ -1297,9 +1626,9 @@
               <div class="callout callout-warn" style="margin-top: 12px;">
                 <span class="callout-icon">${ICONS.alert}</span>
                 <div>
-                  <div class="callout-title">На что обратить внимание</div>
+                  <div class="callout-title">${escText('На что обратить внимание')}</div>
                   <ul class="callout-list">
-                    ${warnings.map((w) => `<li>${escapeHtml(typeof w === 'string' ? w : (w.message || w.text || ''))}</li>`).join('')}
+                    ${warnings.map((w) => `<li>${escText(typeof w === 'string' ? w : (w.message || w.text || ''))}</li>`).join('')}
                   </ul>
                 </div>
               </div>
@@ -1312,8 +1641,8 @@
                 <div class="card-title-wrap">
                   <span class="card-icon">${ICONS.mic}</span>
                   <div>
-                    <h2 class="card-title">Фильтры микрофона, которые добавим сразу</h2>
-                    <p class="card-subtitle">Настраиваются автоматически под выбранный тип микрофона, чтобы зрители слышали чистый голос без гула и перегруза.</p>
+                    <h3 class="card-title">${escHead('Фильтры микрофона, которые добавим сразу')}</h3>
+                    <p class="card-subtitle">${escText('Настраиваются автоматически под выбранный микрофон, чтобы зрители слышали чистый голос без гула и перегруза.')}</p>
                   </div>
                 </div>
               </div>
@@ -1322,7 +1651,7 @@
                   const title = typeof item === 'string' ? item : (item.name || item.title || item.filter || 'Фильтр');
                   const desc = typeof item === 'string' ? '' : extractFilterSubtitle(item);
                   const text = desc ? `${title}: ${desc}` : title;
-                  return `<span class="source-tag">${escapeHtml(text)}</span>`;
+                  return `<span class="source-tag">${escText(text)}</span>`;
                 }).join('')}
               </div>
             </div>
@@ -1333,8 +1662,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.layers}</span>
                 <div>
-                  <h2 class="card-title">Что планируешь стримить?</h2>
-                  <p class="card-subtitle">Выбери один или несколько форматов. Под каждый соберём отдельную готовую сцену в OBS.</p>
+                  <h3 class="card-title">${escHead('Что планируешь стримить?')}</h3>
+                  <p class="card-subtitle">${escText('Выбери один или несколько форматов. Под каждый соберём отдельную готовую сцену в OBS.')}</p>
                 </div>
               </div>
               <span class="badge badge-neutral">Выбрано: ${selectedFormats.length}</span>
@@ -1348,19 +1677,19 @@
                   <button
                     type="button"
                     class="format-card ${isSelected ? 'is-selected' : ''}"
-                    data-format-id="${escapeHtml(f.id)}"
+                    data-format-id="${esc(f.id)}"
                     aria-pressed="${isSelected ? 'true' : 'false'}"
                   >
                     <div class="format-card-top">
                       <span class="format-title-row">
                         <span class="checkbox-box" aria-hidden="true">${ICONS.check}</span>
-                        <span class="format-title">${escapeHtml(f.title || f.label || f.id)}</span>
+                        <span class="format-title">${escText(f.title || f.label || f.id)}</span>
                       </span>
-                      <span class="badge ${st.cls}">${escapeHtml(st.label)}</span>
+                      <span class="badge ${st.cls}">${escText(st.label)}</span>
                     </div>
-                    ${f.description ? `<p class="format-desc">${escapeHtml(f.description)}</p>` : ''}
-                    ${f.reason ? `<p class="format-reason">${escapeHtml(f.reason)}</p>` : ''}
-                    ${f.suggested_settings ? `<span class="format-suggested">${escapeHtml(f.suggested_settings)}</span>` : ''}
+                    ${f.description ? `<p class="format-desc">${escText(f.description)}</p>` : ''}
+                    ${f.reason ? `<p class="format-reason">${escText(f.reason)}</p>` : ''}
+                    ${f.suggested_settings ? `<span class="format-suggested">${escText(f.suggested_settings)}</span>` : ''}
                   </button>
                 `;
               }).join('')}
@@ -1369,7 +1698,7 @@
             ${selectedFormats.length === 0 ? `
               <div class="callout callout-warn" style="margin-top: 14px;">
                 <span class="callout-icon">${ICONS.alert}</span>
-                <div>Выбери хотя бы один формат, чтобы перейти дальше.</div>
+                <div>${escText('Выбери хотя бы один формат, чтобы перейти дальше.')}</div>
               </div>
             ` : ''}
 
@@ -1377,8 +1706,8 @@
               <div class="callout callout-warn" style="margin-top: 14px;">
                 <span class="callout-icon">${ICONS.info}</span>
                 <div>
-                  <div class="callout-title">Облегчённый режим для тяжёлого формата</div>
-                  <div>Сцену всё равно создадим в твоём профиле, а в настройки заложим безопасный запас 720p 30 FPS, чтобы эфир шёл ровно без пропусков кадров.</div>
+                  <div class="callout-title">${escText('Облегчённый режим для тяжёлого формата')}</div>
+                  <div>${escText('Сцену всё равно создадим в твоём профиле, а в настройки заложим безопасный запас 720p 30 FPS, чтобы эфир шёл ровно без пропусков кадров.')}</div>
                 </div>
               </div>
             ` : ''}
@@ -1388,7 +1717,7 @@
         <div class="step-nav">
           <button type="button" class="btn btn-secondary" id="step2-back-btn">
             ${ICONS.arrowLeft}
-            <span>Назад к компьютеру</span>
+            <span>${escText('Назад к компьютеру')}</span>
           </button>
           <button
             type="button"
@@ -1396,7 +1725,7 @@
             id="step2-next-btn"
             ${selectedFormats.length === 0 ? 'disabled' : ''}
           >
-            <span>Дальше: платформа и донаты</span>
+            <span>${escText('Дальше: платформа и донаты')}</span>
             ${ICONS.arrowRight}
           </button>
         </div>
@@ -1431,8 +1760,56 @@
   }
 
   /* ==========================================================================
-     Step 3: Platform, Donations (Echo), Chat, Camera, Audio & Screens
+     Step 3: Platform, Donations (Echo), Chat, Camera, Audio & Live Mini-Preview
      ========================================================================== */
+
+  function renderStep3MiniPreview() {
+    const plan = state.stream_plan;
+    const hasCamera = state.hardware.camera_type !== 'none';
+    const selectedPlatform = catalog.platforms.find((p) => p.id === plan.platform) || catalog.platforms[0];
+    const channel = getPreviewChannelName();
+    const corner = plan.camera_corner || 'bottom_right';
+    const shape = plan.camera_shape || 'rounded';
+    const chatPos = plan.chat_position || 'bottom_left';
+
+    return `
+      <div class="step3-preview-bar" id="step3-mini-preview">
+        <div class="mini-stage">
+          <picture>
+            <source srcset="./img/preview-game.webp" type="image/webp">
+            <img src="./img/preview-game.jpg" alt="Превью игровой сцены" class="mini-stage-img" width="1344" height="756" decoding="async">
+          </picture>
+          ${plan.want_donations ? `<span class="mini-stage-echo">Echo +500\u00A0₽</span>` : ''}
+          ${plan.want_chat_overlay ? `<span class="mini-stage-chat pos-${esc(chatPos)}">Чат эфира</span>` : ''}
+          ${hasCamera ? `
+            <div class="mini-stage-pip corner-${esc(corner)} shape-${esc(shape)}">
+              <picture>
+                <source srcset="./img/preview-cam.webp" type="image/webp">
+                <img src="./img/preview-cam.jpg" alt="" class="pip-cam-img" width="1344" height="756" decoding="async">
+              </picture>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="mini-preview-meta">
+          <div class="mini-preview-top">
+            <div>
+              <div class="mini-preview-nick" id="step3-mini-nick">${esc(channel)}</div>
+              <div class="card-subtitle">${escText(`Живой макет обновляется сразу: ${selectedPlatform.label}, ${hasCamera ? 'вебка в кадре' : 'без камеры'}, ${plan.want_donations ? 'донаты Echo' : 'без донатов'}.`)}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="step3-scroll-hero-btn">
+              <span>Открыть большой плеер</span>
+            </button>
+          </div>
+          <div class="pill-row">
+            <span class="source-tag">${esc(getPreviewQualityChip())}</span>
+            ${plan.want_chat_overlay ? `<span class="source-tag">Чат на\u00A0экране</span>` : ''}
+            ${plan.separate_music_audio ? `<span class="source-tag">Отдельная дорожка музыки</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   function renderStep3() {
     const plan = state.stream_plan;
@@ -1444,48 +1821,53 @@
     return `
       <section class="step-view" data-step="3">
         <div class="step-header">
-          <div class="step-eyebrow">Шаг 3 из 5</div>
-          <h1 class="step-title">Платформа, донаты, чат и сцены</h1>
-          <p class="step-lead">Настрой детали своего канала. Все виджеты можно вставить сразу или оставить пустыми и добавить в OBS за 10 секунд позже.</p>
+          <div class="step-counter">
+            <span>03 / 05</span>
+            <span class="step-counter-label">Площадка, донаты и\u00A0сцены</span>
+          </div>
+          <h2 class="step-title">${escHead('Платформа, донаты, чат и сцены')}</h2>
+          <p class="step-lead">${escText('Настрой детали своего канала. Все виджеты можно вставить сразу или оставить пустыми и добавить в OBS за 10 секунд позже.')}</p>
         </div>
 
         <div class="stack">
+          ${renderStep3MiniPreview()}
+
           <div class="card">
             <div class="card-header">
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.tv}</span>
                 <div>
-                  <h2 class="card-title">Канал и площадка</h2>
-                  <p class="card-subtitle">Зашьём сервер нужной платформы прямо в профиль OBS.</p>
+                  <h3 class="card-title">${escHead('Канал и площадка')}</h3>
+                  <p class="card-subtitle">${escText('Зашьём сервер нужной платформы прямо в профиль OBS.')}</p>
                 </div>
               </div>
             </div>
 
             <div class="stack">
               <div class="field">
-                <label class="field-label" for="channel-name-input">Название канала или ник</label>
+                <label class="field-label" for="channel-name-input">${escText('Название канала или ник')}</label>
                 <input
                   id="channel-name-input"
                   type="text"
                   class="text-input"
                   maxlength="48"
                   placeholder="Например: SHUMNIIV или MyChannel"
-                  value="${escapeHtml(plan.channel_name || '')}"
+                  value="${esc(plan.channel_name || '')}"
                 >
-                <p class="field-hint">Попадёт в имя профиля OBS, коллекции сцен и на стартовые заставки.</p>
+                <p class="field-hint">${escText('Попадёт в имя профиля OBS, коллекции сцен, на заставки и сразу отобразится в живом превью.')}</p>
               </div>
 
               <div class="field">
-                <div class="field-label">Куда будешь стримить</div>
+                <div class="field-label">${escText('Куда будешь стримить')}</div>
                 <div class="pill-row">
                   ${catalog.platforms.map((pl) => `
                     <button
                       type="button"
                       class="pill-btn ${plan.platform === pl.id ? 'is-selected' : ''}"
                       data-plan-field="platform"
-                      data-plan-value="${escapeHtml(pl.id)}"
+                      data-plan-value="${esc(pl.id)}"
                     >
-                      ${escapeHtml(pl.label)}
+                      ${esc(pl.label)}
                     </button>
                   `).join('')}
                 </div>
@@ -1493,8 +1875,8 @@
 
               <label class="toggle-row ${plan.has_platform_account ? 'is-on' : ''}">
                 <span class="toggle-copy">
-                  <span class="toggle-title">Уже есть аккаунт на ${escapeHtml(selectedPlatform.label)}?</span>
-                  <span class="toggle-desc">Если аккаунта ещё нет, покажем быструю ссылку и путь к ключу трансляции.</span>
+                  <span class="toggle-title">${escText(`Уже есть аккаунт на ${selectedPlatform.label}?`)}</span>
+                  <span class="toggle-desc">${escText('Если аккаунта ещё нет, покажем быструю ссылку и путь к ключу трансляции.')}</span>
                 </span>
                 <span class="switch">
                   <input type="checkbox" id="toggle-platform-account" ${plan.has_platform_account ? 'checked' : ''}>
@@ -1505,19 +1887,19 @@
               ${!plan.has_platform_account ? `
                 <div class="helper-box">
                   <div>
-                    <strong>Как подключить ${escapeHtml(selectedPlatform.label)} за пару минут:</strong><br>
-                    После регистрации найди <strong>ключ трансляции</strong> (Stream Key, это секретный код, по которому OBS отправляет видео на твой канал): ${escapeHtml(selectedPlatform.stream_key_hint)}
-                    ${selectedPlatform.beginner_note ? `<br><span style="color: var(--text-muted);">${escapeHtml(selectedPlatform.beginner_note)}</span>` : ''}
+                    <strong>${escText(`Как подключить ${selectedPlatform.label} за пару минут:`)}</strong><br>
+                    ${escText('После регистрации найди')} <strong>${escText('ключ трансляции')}</strong> ${escText(`(Stream Key, это секретный код, по которому OBS отправляет видео на твой канал): ${selectedPlatform.stream_key_hint}`)}
+                    ${selectedPlatform.beginner_note ? `<br><span style="color: var(--text-muted);">${escText(selectedPlatform.beginner_note)}</span>` : ''}
                   </div>
                   ${selectedPlatform.register_url ? `
                     <div class="echo-actions">
                       <a
-                        href="${escapeHtml(selectedPlatform.register_url)}"
+                        href="${esc(selectedPlatform.register_url)}"
                         target="_blank"
                         rel="noopener"
                         class="btn btn-secondary btn-sm"
                       >
-                        <span>Открыть регистрацию на ${escapeHtml(selectedPlatform.label)}</span>
+                        <span>${escText(`Открыть регистрацию на ${selectedPlatform.label}`)}</span>
                         ${ICONS.external}
                       </a>
                     </div>
@@ -1530,10 +1912,10 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title-wrap">
-                <span class="card-icon">${ICONS.wallet}</span>
+                <span class="card-icon is-violet">${ICONS.wallet}</span>
                 <div>
-                  <h2 class="card-title">Донаты на стриме</h2>
-                  <p class="card-subtitle">Добавим слой браузерного виджета, чтобы уведомления о донатах появлялись поверх картинки.</p>
+                  <h3 class="card-title">${escHead('Донаты на стриме')}</h3>
+                  <p class="card-subtitle">${escText('Добавим слой браузерного виджета, чтобы уведомления о донатах появлялись поверх картинки.')}</p>
                 </div>
               </div>
             </div>
@@ -1541,8 +1923,8 @@
             <div class="stack">
               <label class="toggle-row ${plan.want_donations ? 'is-on' : ''}">
                 <span class="toggle-copy">
-                  <span class="toggle-title">Будут ли донаты на стриме?</span>
-                  <span class="toggle-desc">Слой алертов автоматически разместится по центру вверху на всех рабочих сценах.</span>
+                  <span class="toggle-title">${escText('Будут ли донаты на стриме?')}</span>
+                  <span class="toggle-desc">${escText('Слой алертов автоматически разместится по центру вверху на всех рабочих сценах.')}</span>
                 </span>
                 <span class="switch">
                   <input type="checkbox" id="toggle-want-donations" ${plan.want_donations ? 'checked' : ''}>
@@ -1554,8 +1936,8 @@
                 <div class="sub-panel">
                   <label class="toggle-row ${plan.has_donation_account ? 'is-on' : ''}">
                     <span class="toggle-copy">
-                      <span class="toggle-title">Уже зарегистрирован в сервисе донатов?</span>
-                      <span class="toggle-desc">Если нет, подготовим напоминание и пошаговый пункт в инструкции.</span>
+                      <span class="toggle-title">${escText('Уже зарегистрирован в сервисе донатов?')}</span>
+                      <span class="toggle-desc">${escText('Если нет, подготовим напоминание и пошаговый пункт в инструкции.')}</span>
                     </span>
                     <span class="switch">
                       <input type="checkbox" id="toggle-has-donation-account" ${plan.has_donation_account ? 'checked' : ''}>
@@ -1565,21 +1947,21 @@
 
                   <div class="echo-card">
                     <div class="echo-head">
-                      <h3 class="echo-title">Рекомендуем Echo (echoplay.ru)</h3>
-                      <span class="badge badge-accent">Удобно для РФ и СНГ</span>
+                      <h4 class="echo-title">Рекомендуем Echo (echoplay.ru)</h4>
+                      <span class="badge badge-violet">${escText('Удобно для РФ и СНГ')}</span>
                     </div>
                     <p class="echo-copy">
-                      Подходит для стримеров из России и СНГ: стабильный вывод средств, аккуратные алерты на экран и понятный кабинет, где ссылка на виджет копируется за пару кликов.
+                      ${escText('Подходит для стримеров из России и СНГ: стабильный вывод средств, аккуратные алерты на экран и понятный кабинет, где ссылка на виджет копируется за пару кликов.')}
                     </p>
                     <div class="echo-actions">
                       <a
-                        href="${escapeHtml(echoUrl)}"
+                        href="${esc(echoUrl)}"
                         target="_blank"
                         rel="noopener"
-                        class="btn btn-primary btn-sm"
+                        class="btn btn-violet btn-sm"
                         id="echo-ref-link-step3"
                       >
-                        <span>Зарегистрироваться в Echo</span>
+                        <span>${escText('Зарегистрироваться в Echo')}</span>
                         ${ICONS.external}
                       </a>
                     </div>
@@ -1608,15 +1990,15 @@
                   </div>
 
                   <div class="field">
-                    <label class="field-label" for="donation-widget-url">Ссылка на виджет алертов (если уже есть)</label>
+                    <label class="field-label" for="donation-widget-url">${escText('Ссылка на виджет алертов (если уже есть)')}</label>
                     <input
                       id="donation-widget-url"
                       type="url"
                       class="text-input"
                       placeholder="https://echoplay.ru/widget/..."
-                      value="${escapeHtml(plan.donation_widget_url || '')}"
+                      value="${esc(plan.donation_widget_url || '')}"
                     >
-                    <p class="field-hint">Можно оставить пустым. Слой уже будет в сценах, а ссылку вставишь в OBS за 10 секунд по инструкции.</p>
+                    <p class="field-hint">${escText('Можно оставить пустым. Слой уже будет в сценах, а ссылку вставишь в OBS за 10 секунд по инструкции.')}</p>
                   </div>
                 </div>
               ` : ''}
@@ -1628,8 +2010,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.chat}</span>
                 <div>
-                  <h2 class="card-title">Чат зрителей на экране</h2>
-                  <p class="card-subtitle">Зрители видят сообщения прямо на трансляции и в записи эфира.</p>
+                  <h3 class="card-title">${escHead('Чат зрителей на экране')}</h3>
+                  <p class="card-subtitle">${escText('Зрители видят сообщения прямо на трансляции и в записи эфира.')}</p>
                 </div>
               </div>
             </div>
@@ -1637,8 +2019,8 @@
             <div class="stack">
               <label class="toggle-row ${plan.want_chat_overlay ? 'is-on' : ''}">
                 <span class="toggle-copy">
-                  <span class="toggle-title">Показывать чат зрителей на экране?</span>
-                  <span class="toggle-desc">Добавим аккуратный слой чата с нужными отступами.</span>
+                  <span class="toggle-title">${escText('Показывать чат зрителей на экране?')}</span>
+                  <span class="toggle-desc">${escText('Добавим аккуратный слой чата с нужными отступами.')}</span>
                 </span>
                 <span class="switch">
                   <input type="checkbox" id="toggle-want-chat" ${plan.want_chat_overlay ? 'checked' : ''}>
@@ -1649,39 +2031,39 @@
               ${plan.want_chat_overlay ? `
                 <div class="sub-panel">
                   <div class="field">
-                    <div class="field-label">Где расположить чат</div>
+                    <div class="field-label">${escText('Где расположить чат')}</div>
                     <div class="pill-row">
                       ${catalog.options.chat_position.map((pos) => `
                         <button
                           type="button"
                           class="pill-btn ${plan.chat_position === pos.id ? 'is-selected' : ''}"
                           data-plan-field="chat_position"
-                          data-plan-value="${escapeHtml(pos.id)}"
+                          data-plan-value="${esc(pos.id)}"
                         >
-                          ${escapeHtml(pos.label)}
+                          ${escText(pos.label)}
                         </button>
                       `).join('')}
                     </div>
                   </div>
 
                   <div class="field">
-                    <label class="field-label" for="chat-widget-url">Ссылка на виджет чата (необязательно)</label>
+                    <label class="field-label" for="chat-widget-url">${escText('Ссылка на виджет чата (необязательно)')}</label>
                     <input
                       id="chat-widget-url"
                       type="url"
                       class="text-input"
                       placeholder="https://..."
-                      value="${escapeHtml(plan.chat_widget_url || '')}"
+                      value="${esc(plan.chat_widget_url || '')}"
                     >
-                    <p class="field-hint">Можно оставить пустым и вставить позже из кабинета Echo или платформы.</p>
+                    <p class="field-hint">${escText('Можно оставить пустым и вставить позже из кабинета Echo или платформы.')}</p>
                   </div>
 
                   ${Number(hw.monitors_count) === 1 ? `
                     <div class="callout callout-info">
                       <span class="callout-icon">${ICONS.monitor}</span>
                       <div>
-                        <div class="callout-title">Подсказка для 1 монитора</div>
-                        <div>Чат на экране видят зрители, а чтобы читать его самому во время игры, в инструкции покажем удобный вариант через телефон или компактное окно поверх экрана.</div>
+                        <div class="callout-title">${escText('Подсказка для 1 монитора')}</div>
+                        <div>${escText('Чат на экране видят зрители, а чтобы читать его самому во время игры, в инструкции покажем удобный вариант через телефон или компактное окно поверх экрана.')}</div>
                       </div>
                     </div>
                   ` : ''}
@@ -1695,8 +2077,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.sliders}</span>
                 <div>
-                  <h2 class="card-title">Камера, звук и заставки</h2>
-                  <p class="card-subtitle">Тонкие штрихи, которые делают трансляцию аккуратной с первого включения.</p>
+                  <h3 class="card-title">${escHead('Камера, звук и заставки')}</h3>
+                  <p class="card-subtitle">${escText('Тонкие штрихи, которые делают трансляцию аккуратной с первого включения.')}</p>
                 </div>
               </div>
             </div>
@@ -1704,33 +2086,33 @@
             <div class="stack">
               ${hasCamera ? `
                 <div class="field">
-                  <div class="field-label">Форма рамки камеры</div>
+                  <div class="field-label">${escText('Форма рамки камеры')}</div>
                   <div class="choice-grid choice-grid-4">
                     ${catalog.options.camera_shape.map((sh) => `
                       <button
                         type="button"
                         class="choice-card ${plan.camera_shape === sh.id ? 'is-selected' : ''}"
                         data-plan-field="camera_shape"
-                        data-plan-value="${escapeHtml(sh.id)}"
+                        data-plan-value="${esc(sh.id)}"
                       >
-                        <span class="choice-card-title">${escapeHtml(sh.label)}</span>
-                        <span class="choice-card-sub">${escapeHtml(sh.sub || '')}</span>
+                        <span class="choice-card-title">${escText(sh.label)}</span>
+                        <span class="choice-card-sub">${escText(sh.sub || '')}</span>
                       </button>
                     `).join('')}
                   </div>
                 </div>
 
                 <div class="field">
-                  <div class="field-label">В какой угол ставить камеру в играх и фильмах</div>
+                  <div class="field-label">${escText('В какой угол ставить камеру в играх и фильмах')}</div>
                   <div class="pill-row">
                     ${catalog.options.camera_corner.map((cor) => `
                       <button
                         type="button"
                         class="pill-btn ${plan.camera_corner === cor.id ? 'is-selected' : ''}"
                         data-plan-field="camera_corner"
-                        data-plan-value="${escapeHtml(cor.id)}"
+                        data-plan-value="${esc(cor.id)}"
                       >
-                        ${escapeHtml(cor.label)}
+                        ${escText(cor.label)}
                       </button>
                     `).join('')}
                   </div>
@@ -1738,14 +2120,14 @@
               ` : `
                 <div class="locked-info">
                   ${ICONS.info}
-                  <span>На первом шаге выбрано «Нет камеры», поэтому сцены соберём без рамки вебки.</span>
+                  <span>${escText('На первом шаге выбрано «Нет камеры», поэтому сцены соберём без рамки вебки.')}</span>
                 </div>
               `}
 
               <label class="toggle-row ${plan.separate_music_audio ? 'is-on' : ''}">
                 <span class="toggle-copy">
-                  <span class="toggle-title">Отдельная дорожка под музыку и браузер</span>
-                  <span class="toggle-desc">Разделяет голос и звук браузера. Проще крутить громкость, нет лишнего эха и проблем с записями эфиров.</span>
+                  <span class="toggle-title">${escText('Отдельная дорожка под музыку и браузер')}</span>
+                  <span class="toggle-desc">${escText('Разделяет голос и звук браузера. Проще крутить громкость, нет лишнего эха и проблем с записями эфиров.')}</span>
                 </span>
                 <span class="switch">
                   <input type="checkbox" id="toggle-separate-music" ${plan.separate_music_audio ? 'checked' : ''}>
@@ -1754,7 +2136,7 @@
               </label>
 
               <div class="field">
-                <div class="field-label">Стартовые и сервисные заставки</div>
+                <div class="field-label">${escText('Стартовые и сервисные заставки')}</div>
                 <div class="screens-grid">
                   ${renderScreenCheck('include_starting_screen', 'Скоро начнём', 'Экран ожидания до старта эфира', plan.include_starting_screen)}
                   ${renderScreenCheck('include_brb_screen', 'Пауза / Отошёл', 'Если нужно отойти на 5 минут', plan.include_brb_screen)}
@@ -1768,10 +2150,10 @@
         <div class="step-nav">
           <button type="button" class="btn btn-secondary" id="step3-back-btn">
             ${ICONS.arrowLeft}
-            <span>Назад к форматам</span>
+            <span>${escText('Назад к форматам')}</span>
           </button>
           <button type="button" class="btn btn-primary btn-lg" id="preview-plan-btn" ${uiBusy ? 'disabled' : ''}>
-            ${uiBusy ? `<span class="spinner" aria-hidden="true"></span><span>Собираем план профиля...</span>` : `<span>Собрать план моего профиля</span>${ICONS.arrowRight}`}
+            ${uiBusy ? `<span class="spinner" aria-hidden="true"></span><span>Собираем план профиля...</span>` : `<span>${escText('Собрать план моего профиля')}</span>${ICONS.arrowRight}`}
           </button>
         </div>
       </section>
@@ -1783,25 +2165,37 @@
       <button
         type="button"
         class="screen-check ${checked ? 'is-selected' : ''}"
-        data-screen-toggle="${escapeHtml(field)}"
+        data-screen-toggle="${esc(field)}"
         aria-pressed="${checked ? 'true' : 'false'}"
       >
         <span class="checkbox-box" aria-hidden="true">${ICONS.check}</span>
         <span>
-          <span class="choice-card-title" style="display:block;">${escapeHtml(title)}</span>
-          <span class="choice-card-sub" style="display:block; margin-top:2px;">${escapeHtml(sub)}</span>
+          <span class="choice-card-title" style="display:block;">${escText(title)}</span>
+          <span class="choice-card-sub" style="display:block; margin-top:2px;">${escText(sub)}</span>
         </span>
       </button>
     `;
   }
 
   function bindStep3Events() {
+    const scrollHeroBtn = document.getElementById('step3-scroll-hero-btn');
+    if (scrollHeroBtn) {
+      scrollHeroBtn.addEventListener('click', () => {
+        setPreviewScene('game');
+        const heroEl = document.getElementById('hero-stage');
+        if (heroEl) heroEl.scrollIntoView({ behavior: isMotionEnabled() ? 'smooth' : 'auto', block: 'start' });
+      });
+    }
+
     const channelInput = document.getElementById('channel-name-input');
     if (channelInput) {
       channelInput.addEventListener('input', (e) => {
         state.stream_plan.channel_name = e.target.value;
         state.preview = null;
         saveState();
+        updateLiveMonitor();
+        const miniNick = document.getElementById('step3-mini-nick');
+        if (miniNick) miniNick.textContent = getPreviewChannelName();
       });
     }
 
@@ -1894,12 +2288,12 @@
     } finally {
       uiBusy = false;
       render();
-      if (state.step === 4) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.step === 4) scrollToConsole();
     }
   }
 
   /* ==========================================================================
-     Step 4: Preview Plan & Checkout (1 490 ₽)
+     Step 4: Preview Plan & Calm Checkout (1 490 ₽)
      ========================================================================== */
 
   function normalizeHotkeys(raw) {
@@ -1947,9 +2341,12 @@
     return `
       <section class="step-view" data-step="4">
         <div class="step-header">
-          <div class="step-eyebrow">Шаг 4 из 5</div>
-          <h1 class="step-title">Твой готовый профиль OBS и оплата ${formatRub(price)}</h1>
-          <p class="step-lead">Проверь состав профиля, сцен и файлов в архиве для канала <strong>${escapeHtml(sanitizeStreamPlan(state.stream_plan).channel_name)}</strong>. После оплаты архив и инструкция откроются сразу.</p>
+          <div class="step-counter">
+            <span>04 / 05</span>
+            <span class="step-counter-label">Проверка и\u00A0оплата</span>
+          </div>
+          <h2 class="step-title">${escHead(`Твой готовый профиль OBS и оплата ${formatRub(price)}`)}</h2>
+          <p class="step-lead">${escText('Проверь состав профиля, сцен и файлов в архиве для канала')} <strong>${esc(sanitizeStreamPlan(state.stream_plan).channel_name)}</strong>. ${escText('После оплаты архив и инструкция откроются сразу.')}</p>
         </div>
 
         <div class="checkout-layout">
@@ -1959,28 +2356,28 @@
                 <div class="card-title-wrap">
                   <span class="card-icon">${ICONS.cpu}</span>
                   <div>
-                    <h2 class="card-title">Технические параметры профиля</h2>
-                    <p class="card-subtitle">Эти значения будут прописаны в basic.ini и streamEncoder.json автоматически.</p>
+                    <h3 class="card-title">${escHead('Технические параметры профиля')}</h3>
+                    <p class="card-subtitle">${escText('Эти значения будут прописаны в basic.ini и streamEncoder.json автоматически.')}</p>
                   </div>
                 </div>
               </div>
               <div class="stats-strip" style="margin-top: 0;">
                 <div class="stat-box">
                   <div class="stat-label">Кодировщик</div>
-                  <div class="stat-val">${escapeHtml(enc.human_name || enc.obs_encoder_id || 'Авто')}</div>
+                  <div class="stat-val">${esc(enc.human_name || enc.obs_encoder_id || 'Авто')}</div>
                 </div>
                 <div class="stat-box">
                   <div class="stat-label">Видео</div>
-                  <div class="stat-val">${escapeHtml(enc.resolution || '1920x1080')} · ${escapeHtml(enc.fps || 60)} FPS</div>
+                  <div class="stat-val">${esc(enc.resolution || '1920x1080')} / ${esc(enc.fps || 60)}\u00A0FPS</div>
                 </div>
                 <div class="stat-box">
                   <div class="stat-label">Битрейт</div>
-                  <div class="stat-val">${escapeHtml(enc.bitrate_kbps || 4500)} кбит/с</div>
-                  <div class="stat-sub">${escapeHtml(enc.rate_control || 'CBR')}</div>
+                  <div class="stat-val">${esc(enc.bitrate_kbps || 4500)}\u00A0кбит/с</div>
+                  <div class="stat-sub">${esc(enc.rate_control || 'CBR')}</div>
                 </div>
                 <div class="stat-box">
                   <div class="stat-label">Аудио</div>
-                  <div class="stat-val">${escapeHtml(enc.audio_bitrate_kbps || 160)} кбит/с</div>
+                  <div class="stat-val">${esc(enc.audio_bitrate_kbps || 160)}\u00A0кбит/с</div>
                 </div>
               </div>
             </div>
@@ -1990,8 +2387,8 @@
                 <div class="card-title-wrap">
                   <span class="card-icon">${ICONS.layers}</span>
                   <div>
-                    <h2 class="card-title">Сцены в твоём профиле (${scenes.length})</h2>
-                    <p class="card-subtitle">Каждая сцена уже собрана по слоям: захват, звук, виджеты и камера.</p>
+                    <h3 class="card-title">${escHead(`Сцены в твоём профиле (${scenes.length})`)}</h3>
+                    <p class="card-subtitle">${escText('Каждая сцена уже собрана по слоям: захват, звук, виджеты и камера.')}</p>
                   </div>
                 </div>
               </div>
@@ -2002,8 +2399,8 @@
                   return `
                     <div class="scene-item">
                       <div class="scene-item-head">
-                        <span class="scene-name">${escapeHtml(sc.name || sc.title || 'Сцена')}</span>
-                        ${sc.hotkey ? `<span class="keycap">${escapeHtml(sc.hotkey)}</span>` : ''}
+                        <span class="scene-name">${escText(sc.name || sc.title || 'Сцена')}</span>
+                        ${sc.hotkey ? `<span class="keycap">${esc(sc.hotkey)}</span>` : ''}
                       </div>
                       <div class="sources-tags">
                         ${scSources.map((src) => {
@@ -2011,7 +2408,7 @@
                             ? src
                             : (src.name || src.title || src.label || src.type || 'Источник');
                           const tip = typeof src === 'object' && src ? (src.note || src.detail || '') : '';
-                          return `<span class="source-tag"${tip ? ` title="${escapeHtml(tip)}"` : ''}>${escapeHtml(label)}</span>`;
+                          return `<span class="source-tag"${tip ? ` title="${esc(tip)}"` : ''}>${escText(label)}</span>`;
                         }).join('')}
                       </div>
                     </div>
@@ -2026,7 +2423,7 @@
                   <div class="card-title-wrap">
                     <span class="card-icon">${ICONS.mic}</span>
                     <div>
-                      <h2 class="card-title">Фильтры микрофона</h2>
+                      <h3 class="card-title">${escHead('Фильтры микрофона')}</h3>
                     </div>
                   </div>
                 </div>
@@ -2037,12 +2434,12 @@
                     return `
                       <li>
                         <div class="list-item-main">
-                          <span class="list-item-title">${escapeHtml(title)}</span>
-                          ${sub ? `<span class="list-item-sub">${escapeHtml(sub)}</span>` : ''}
+                          <span class="list-item-title">${escText(title)}</span>
+                          ${sub ? `<span class="list-item-sub">${escText(sub)}</span>` : ''}
                         </div>
                       </li>
                     `;
-                  }).join('') : `<li><span class="list-item-sub">Стандартная настройка громкости микрофона</span></li>`}
+                  }).join('') : `<li><span class="list-item-sub">${escText('Стандартная настройка громкости микрофона')}</span></li>`}
                 </ul>
               </div>
 
@@ -2051,17 +2448,17 @@
                   <div class="card-title-wrap">
                     <span class="card-icon">${ICONS.keyboard}</span>
                     <div>
-                      <h2 class="card-title">Горячие клавиши</h2>
+                      <h3 class="card-title">${escHead('Горячие клавиши')}</h3>
                     </div>
                   </div>
                 </div>
                 <ul class="clean-list">
                   ${hotkeys.length > 0 ? hotkeys.map((hk) => `
                     <li>
-                      <span class="list-item-title">${escapeHtml(hk.label)}</span>
-                      ${hk.keys ? `<span class="keycap">${escapeHtml(hk.keys)}</span>` : ''}
+                      <span class="list-item-title">${escText(hk.label)}</span>
+                      ${hk.keys ? `<span class="keycap">${esc(hk.keys)}</span>` : ''}
                     </li>
-                  `).join('') : `<li><span class="list-item-sub">Быстрое переключение сцен настроено в коллекции</span></li>`}
+                  `).join('') : `<li><span class="list-item-sub">${escText('Быстрое переключение сцен настроено в коллекции')}</span></li>`}
                 </ul>
               </div>
             </div>
@@ -2071,8 +2468,8 @@
                 <div class="card-title-wrap">
                   <span class="card-icon">${ICONS.package}</span>
                   <div>
-                    <h2 class="card-title">Что внутри ZIP-архива</h2>
-                    <p class="card-subtitle">Профиль OBS, коллекция сцен, маски/заставки и твоя персональная пошаговая инструкция.</p>
+                    <h3 class="card-title">${escHead('Что внутри ZIP-архива')}</h3>
+                    <p class="card-subtitle">${escText('Профиль OBS, коллекция сцен, маски камеры, заставки и твоя персональная инструкция.')}</p>
                   </div>
                 </div>
               </div>
@@ -2083,11 +2480,11 @@
                   { path: 'scenes/Scenes.json', desc: 'Все сцены, фильтры и горячие клавиши' },
                   { path: 'ИНСТРУКЦИЯ.html', desc: 'Персональная пошаговая инструкция' },
                 ]).map((f) => `
-                  <div class="file-chip" title="${escapeHtml(f.path)}">
+                  <div class="file-chip" title="${esc(f.path)}">
                     ${ICONS.file}
                     <div style="min-width:0;">
-                      <div class="file-chip-path">${escapeHtml(f.path)}</div>
-                      ${f.desc ? `<div class="list-item-sub">${escapeHtml(f.desc)}</div>` : ''}
+                      <div class="file-chip-path">${esc(f.path)}</div>
+                      ${f.desc ? `<div class="list-item-sub">${escText(f.desc)}</div>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -2097,46 +2494,46 @@
 
           <aside class="checkout-sticky">
             <div class="card card-elevated">
-              <span class="badge badge-accent">Готово к сборке</span>
+              <span class="badge badge-violet">${escText('Готово к сборке')}</span>
               <div class="price-row">
                 <span class="price-amount">${formatRub(price)}</span>
-                <span class="price-term">разово, без подписок</span>
+                <span class="price-term">${escText('разово, без подписок')}</span>
               </div>
 
               <ul class="benefit-list">
                 <li>
                   <span class="benefit-icon">${ICONS.check}</span>
-                  <span>Готовый профиль и сцены OBS под твою систему</span>
+                  <span>${escText('Готовый профиль и сцены OBS под твою систему')}</span>
                 </li>
                 <li>
                   <span class="benefit-icon">${ICONS.check}</span>
-                  <span>Настроенная цепочка фильтров для твоего микрофона</span>
+                  <span>${escText('Настроенная цепочка фильтров для твоего микрофона')}</span>
                 </li>
                 <li>
                   <span class="benefit-icon">${ICONS.check}</span>
-                  <span>Маски камеры и стартовые заставки в комплекте</span>
+                  <span>${escText('Маски камеры и стартовые заставки в комплекте')}</span>
                 </li>
                 <li>
                   <span class="benefit-icon">${ICONS.check}</span>
-                  <span>Персональная инструкция с чек-листом перед эфиром</span>
+                  <span>${escText('Персональная инструкция с чек-листом перед эфиром')}</span>
                 </li>
               </ul>
 
               <div class="field">
-                <label class="field-label" for="customer-email-input">Почта для чека (необязательно)</label>
+                <label class="field-label" for="customer-email-input">${escText('Почта для чека (необязательно)')}</label>
                 <input
                   id="customer-email-input"
                   type="email"
                   class="text-input"
                   placeholder="name@example.com"
-                  value="${escapeHtml(state.customer_email || '')}"
+                  value="${esc(state.customer_email || '')}"
                 >
               </div>
 
               ${paymentMode === 'demo' ? `
                 <div class="demo-badge-box">
                   <div class="demo-badge-title">Демо-режим оплаты</div>
-                  <p class="demo-badge-text">Оплата проходит тестово без списания денег. Подключение Platega (СБП и карты) запланировано на следующий этап.</p>
+                  <p class="demo-badge-text">${escText('Оплата проходит тестово без списания денег. Подключение Platega (СБП и карты) запланировано на следующий этап.')}</p>
                 </div>
               ` : ''}
 
@@ -2147,8 +2544,8 @@
                 ${uiBusy ? 'disabled' : ''}
               >
                 ${uiBusy
-                  ? `<span class="spinner" aria-hidden="true"></span><span>Оформляем и собираем архив...</span>`
-                  : `<span>Оплатить ${formatRub(price)} и получить профиль</span>`}
+                  ? `<span class="spinner" aria-hidden="true"></span><span>Оформляем и\u00A0собираем архив...</span>`
+                  : `<span>${escText(`Оплатить ${formatRub(price)} и получить профиль`)}</span>`}
               </button>
 
               <button
@@ -2210,7 +2607,7 @@
     } finally {
       uiBusy = false;
       render();
-      if (state.step === 5) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.step === 5) scrollToConsole();
     }
   }
 
@@ -2235,9 +2632,12 @@
     return `
       <section class="step-view" data-step="5">
         <div class="step-header">
-          <div class="step-eyebrow">Шаг 5 из 5</div>
-          <h1 class="step-title">Профиль готов! Забирай и запускай стрим</h1>
-          <p class="step-lead">Архив собран под твой компьютер и выбранные форматы. Скачай файлы и открой инструкцию в соседней вкладке.</p>
+          <div class="step-counter">
+            <span>05 / 05</span>
+            <span class="step-counter-label">Архив и\u00A0инструкция</span>
+          </div>
+          <h2 class="step-title">${escHead('Профиль готов! Забирай и запускай стрим')}</h2>
+          <p class="step-lead">${escText('Архив собран под твой компьютер и выбранные форматы. Скачай файлы и открой инструкцию в соседней вкладке.')}</p>
         </div>
 
         <div class="stack">
@@ -2245,10 +2645,10 @@
             <div class="success-header">
               <span class="success-icon">${ICONS.checkCircle}</span>
               <div>
-                <h2 class="card-title" style="font-size: 20px;">Заказ оплачен, архив готов к скачиванию</h2>
+                <h3 class="card-title" style="font-size: 20px;">${escHead('Заказ оплачен, архив готов к скачиванию')}</h3>
                 <div class="order-meta">
-                  <span class="mono-pill">Заказ #${escapeHtml(order.order_id)}</span>
-                  <span class="mono-pill">${escapeHtml(order.filename)}</span>
+                  <span class="mono-pill">Заказ #${esc(order.order_id)}</span>
+                  <span class="mono-pill">${esc(order.filename)}</span>
                 </div>
               </div>
             </div>
@@ -2263,28 +2663,28 @@
                 >
                   ${zipDownloading
                     ? `<span class="spinner" aria-hidden="true"></span><span>Собираем ZIP-архив...</span>`
-                    : `${ICONS.download}<span>Скачать архив для OBS (.zip)</span>`}
+                    : `${ICONS.download}<span>${escText('Скачать архив для OBS (.zip)')}</span>`}
                 </button>
               ` : `
                 <a
-                  href="${escapeHtml(resolveRelativeUrl(order.download_url))}"
-                  download="${escapeHtml(order.filename)}"
+                  href="${esc(resolveRelativeUrl(order.download_url))}"
+                  download="${esc(order.filename)}"
                   class="btn btn-primary btn-lg"
                   id="download-zip-btn"
                 >
                   ${ICONS.download}
-                  <span>Скачать архив для OBS (.zip)</span>
+                  <span>${escText('Скачать архив для OBS (.zip)')}</span>
                 </a>
               `}
 
               <a
-                href="${escapeHtml(guideHref)}"
+                href="${esc(guideHref)}"
                 target="_blank"
                 rel="noopener"
                 class="btn btn-secondary btn-lg"
                 id="open-guide-btn"
               >
-                <span>Открыть инструкцию в новой вкладке</span>
+                <span>${escText('Открыть инструкцию в новой вкладке')}</span>
                 ${ICONS.external}
               </a>
             </div>
@@ -2293,21 +2693,21 @@
           ${showEchoReminder ? `
             <div class="echo-card">
               <div class="echo-head">
-                <h2 class="echo-title">Остался шаг для донатов: зарегистрируйся в Echo</h2>
-                <span class="badge badge-accent">Напоминание</span>
+                <h3 class="echo-title">${escHead('Остался шаг для донатов: зарегистрируйся в Echo')}</h3>
+                <span class="badge badge-violet">Напоминание</span>
               </div>
               <p class="echo-copy">
-                Ты включил донаты, но аккаунта ещё нет. Зарегистрируйся в Echo, скопируй ссылку на виджет алертов и вставь её в готовый слой донатов в OBS (подробный шаг уже есть в твоей инструкции).
+                ${escText('Ты включил донаты, но аккаунта ещё нет. Зарегистрируйся в Echo, скопируй ссылку на виджет алертов и вставь её в готовый слой донатов в OBS (подробный шаг уже есть в твоей инструкции).')}
               </p>
               <div class="echo-actions">
                 <a
-                  href="${escapeHtml(echoUrl)}"
+                  href="${esc(echoUrl)}"
                   target="_blank"
                   rel="noopener"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-violet btn-sm"
                   id="echo-ref-link-step5"
                 >
-                  <span>Зарегистрироваться в Echo</span>
+                  <span>${escText('Зарегистрироваться в Echo')}</span>
                   ${ICONS.external}
                 </a>
               </div>
@@ -2319,8 +2719,8 @@
               <div class="card-title-wrap">
                 <span class="card-icon">${ICONS.zap}</span>
                 <div>
-                  <h2 class="card-title">Быстрый старт за 4 шага</h2>
-                  <p class="card-subtitle">Полная версия с разбором под твою систему лежит внутри архива (ИНСТРУКЦИЯ.html).</p>
+                  <h3 class="card-title">${escHead('Быстрый старт за 4 шага')}</h3>
+                  <p class="card-subtitle">${escText('Полная версия с разбором под твою систему лежит внутри архива (ИНСТРУКЦИЯ.html).')}</p>
                 </div>
               </div>
             </div>
@@ -2329,32 +2729,32 @@
               <div class="qs-item">
                 <span class="qs-num">1</span>
                 <div>
-                  <h3 class="qs-title">Распакуй архив в постоянную папку</h3>
-                  <p class="qs-text">Перенеси файлы из ZIP, например, в «Документы/OBS_Setup». Папку не удаляй: OBS берёт оттуда маски камеры и заставки.</p>
+                  <h4 class="qs-title">${escHead('Распакуй архив в постоянную папку')}</h4>
+                  <p class="qs-text">${escText('Перенеси файлы из ZIP, например, в «Документы/OBS_Setup». Папку не удаляй: OBS берёт оттуда маски камеры и заставки.')}</p>
                 </div>
               </div>
 
               <div class="qs-item">
                 <span class="qs-num">2</span>
                 <div>
-                  <h3 class="qs-title">Импортируй профиль и сцены</h3>
-                  <p class="qs-text">В OBS Studio открой «Профиль -> Импорт» (папка profile) и «Коллекция сцен -> Импорт» (файл JSON из scenes).</p>
+                  <h4 class="qs-title">${escHead('Импортируй профиль и сцены')}</h4>
+                  <p class="qs-text">${escText('В OBS Studio открой «Профиль -> Импорт» (папка profile) и «Коллекция сцен -> Импорт» (файл JSON из scenes).')}</p>
                 </div>
               </div>
 
               <div class="qs-item">
                 <span class="qs-num">3</span>
                 <div>
-                  <h3 class="qs-title">Выбери устройства и ключ канала</h3>
-                  <p class="qs-text">Укажи свой микрофон и камеру в свойствах источников, затем вставь ключ трансляции в «Настройки -> Трансляция».</p>
+                  <h4 class="qs-title">${escHead('Выбери устройства и ключ канала')}</h4>
+                  <p class="qs-text">${escText('Укажи свой микрофон и камеру в свойствах источников, затем вставь ключ трансляции в «Настройки -> Трансляция».')}</p>
                 </div>
               </div>
 
               <div class="qs-item">
                 <span class="qs-num">4</span>
                 <div>
-                  <h3 class="qs-title">Сделай 3-минутный тест</h3>
-                  <p class="qs-text">Запиши короткий ролик на 20 секунд, послушай голос и проверь переключение сцен по горячим клавишам.</p>
+                  <h4 class="qs-title">${escHead('Сделай 3-минутный тест')}</h4>
+                  <p class="qs-text">${escText('Запиши короткий ролик на 20 секунд, послушай голос и проверь переключение сцен по горячим клавишам.')}</p>
                 </div>
               </div>
             </div>
@@ -2367,7 +2767,7 @@
             <span>Изменить настройки</span>
           </button>
           <button type="button" class="btn btn-ghost" id="step5-reset-btn">
-            <span>Собрать ещё один профиль</span>
+            <span>${escText('Собрать ещё один профиль')}</span>
           </button>
         </div>
       </section>
@@ -2407,7 +2807,7 @@
         saveState();
         clearError();
         render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToConsole();
       });
     }
   }
@@ -2454,6 +2854,7 @@
   function render() {
     renderStepper();
     renderGlobalAlert();
+    updateLiveMonitor();
 
     switch (state.step) {
       case 1:
@@ -2484,10 +2885,15 @@
   }
 
   async function init() {
+    syncMotionButton();
+    renderLiveChat();
+    bindHeroEvents();
+    restartMonitorTimers();
+
     if (brandLinkEl) {
       brandLinkEl.addEventListener('click', (e) => {
         e.preventDefault();
-        goToStep(1);
+        window.scrollTo({ top: 0, behavior: isMotionEnabled() ? 'smooth' : 'auto' });
       });
     }
 

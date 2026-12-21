@@ -5,50 +5,314 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>OBS Старт: готовый профиль OBS под твой компьютер</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3Cpath d='M21.2 10.8a7.4 7.4 0 0 1 0 10.4M10.8 21.2a7.4 7.4 0 0 1 0-10.4M24.5 7.5a12 12 0 0 1 0 17M7.5 24.5a12 12 0 0 1 0-17' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <meta name="description" content="Собери рабочий профиль OBS Studio, сцены, фильтры микрофона, донаты и персональную инструкцию под свой компьютер за 3 минуты.">
+  <meta name="description" content="Собери рабочий профиль OBS Studio, сцены, фильтры микрофона, чат и донаты Echo под свой компьютер за 10 минут.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2036'%20fill='none'%3E%3Cpath%20d='M9%205H33V23L27%2029H19L15%2033V29H9V5Z'%20fill='%239146FF'/%3E%3Cpath%20d='M5%203H29V21L23%2027H15L11%2031V27H5V3Z'%20fill='%230B0C10'%20stroke='%23262A36'%20stroke-width='1.5'/%3E%3Cpath%20d='M13.5%209.5L23.5%2015L13.5%2020.5V16.6L17.4%2015L13.5%2013.4V9.5Z'%20fill='%2353FC18'/%3E%3Ccircle%20cx='24.5'%20cy='7.5'%20r='2.6'%20fill='%23FF2E54'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var q = params.get('motion');
+        if (q === '1' || q === 'true') {
+          localStorage.setItem('obs_start_motion', '1');
+        } else if (q === '0' || q === 'false') {
+          localStorage.setItem('obs_start_motion', '0');
+        }
+        var pref = localStorage.getItem('obs_start_motion');
+        if (pref === '1') {
+          document.documentElement.classList.add('force-motion');
+        } else if (pref === '0') {
+          document.documentElement.classList.add('reduce-motion');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar" role="banner">
       <div class="container topbar-inner">
-        <a href="#step-1" class="brand" id="brand-link" aria-label="OBS Старт, перейти к первому шагу">
+        <a href="#hero-stage" class="brand" id="brand-link" aria-label="OBS Старт, к началу страницы">
           <span class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="2.5"></circle>
-              <path d="M16.24 7.76a6 6 0 0 1 0 8.49"></path>
-              <path d="M7.76 16.24a6 6 0 0 1 0-8.49"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              <path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path>
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 5H33V23L27 29H19L15 33V29H9V5Z" fill="#9146FF"/>
+              <path d="M5 3H29V21L23 27H15L11 31V27H5V3Z" fill="#0B0C10" stroke="#262A36" stroke-width="1.5"/>
+              <path d="M13.5 9.5L23.5 15L13.5 20.5V16.6L17.4 15L13.5 13.4V9.5Z" fill="#53FC18"/>
+              <circle cx="24.5" cy="7.5" r="2.6" fill="#FF2E54"/>
             </svg>
           </span>
           <span class="brand-copy">
-            <span class="brand-title">OBS Старт</span>
-            <span class="brand-subtitle">Настройка OBS под твой комп</span>
+            <span class="brand-title">OBS СТАРТ</span>
+            <span class="brand-subtitle">Пульт под&nbsp;твой комп</span>
           </span>
         </a>
 
         <nav class="stepper" id="stepper" aria-label="Шаги настройки">
-          <!-- Rendered dynamically by app.js -->
+          <!-- Rendered by app.js -->
         </nav>
+
+        <button
+          type="button"
+          class="motion-toggle"
+          id="motion-toggle-btn"
+          aria-pressed="true"
+          title="Включить или выключить анимации интерфейса"
+        >
+          <span class="motion-dot" aria-hidden="true"></span>
+          <span>Анимация</span>
+        </button>
       </div>
       <div class="mobile-progress" id="mobile-progress" aria-live="polite">
-        <!-- Compact mobile progress bar rendered by app.js -->
+        <!-- Rendered by app.js -->
       </div>
     </header>
 
-    <main class="main-content" id="main-content">
+    <section class="hero-stage" id="hero-stage" aria-label="Живой предпросмотр эфира">
+      <div class="hero-bg" aria-hidden="true">
+        <picture>
+          <source srcset="./img/hero-studio.webp" type="image/webp">
+          <img src="./img/hero-studio.jpg" alt="" class="hero-bg-img" width="1344" height="756" decoding="async" fetchpriority="high">
+        </picture>
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="live-status-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Эфир готов за&nbsp;10&nbsp;минут</span>
+          </div>
+
+          <h1 class="hero-title">Запусти свой первый стрим с&nbsp;картинкой как&nbsp;у&nbsp;топов</h1>
+
+          <p class="hero-lead">
+            Укажи свой Mac или&nbsp;ПК: подберём настройки OBS, соберём сцены, звук, чат и&nbsp;донаты Echo в&nbsp;один готовый&nbsp;архив.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#wizard-console" class="btn btn-lime btn-lg" id="hero-start-btn">
+              <span>Собрать мой профиль</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-studio btn-lg" id="hero-cycle-scene-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+              </svg>
+              <span>Пощёлкать сцены</span>
+            </button>
+          </div>
+
+          <div class="platform-strip" aria-label="Поддерживаемые площадки и сервисы">
+            <span class="platform-logo is-twitch" title="Twitch">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4.2 2L2 5.7V20h5.2v2.8l2.8-2.8h3.8L22 11.8V2H4.2zm15.6 8.9l-3.4 3.4h-4.1l-2.6 2.6v-2.6H5.8V4.2h14v6.7z"/>
+                <rect x="14.5" y="6.8" width="2" height="5.2"/>
+                <rect x="10.2" y="6.8" width="2" height="5.2"/>
+              </svg>
+              <span>Twitch</span>
+            </span>
+            <span class="platform-logo is-kick" title="Kick">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4 3h5.4v6.6L14.8 3H20l-6.6 8.6L20.4 21h-5.6l-5.4-7.2V21H4V3z"/>
+              </svg>
+              <span>Kick</span>
+            </span>
+            <span class="platform-logo is-7tv" title="7TV">
+              <svg width="18" height="15" viewBox="0 0 28 22" fill="currentColor" aria-hidden="true">
+                <path d="M1 3h11.5L7.6 19H3.4l4.1-12.6H1V3zm12.8 0h13.2v3.2h-4.8V19h-3.6V6.2h-4.8V3z"/>
+              </svg>
+              <span>7TV</span>
+            </span>
+            <span class="platform-logo is-youtube" title="YouTube">
+              <svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
+                <path d="M23.2 2.9a3 3 0 0 0-2.1-2.1C19.2.3 12 .3 12 .3s-7.2 0-9.1.5A3 3 0 0 0 .8 2.9 31 31 0 0 0 .3 9a31 31 0 0 0 .5 6.1 3 3 0 0 0 2.1 2.1c1.9.5 9.1.5 9.1.5s7.2 0 9.1-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-6.1 31 31 0 0 0-.5-6.1zM9.7 12.6V5.4L15.9 9l-6.2 3.6z"/>
+              </svg>
+              <span>YouTube</span>
+            </span>
+            <span class="platform-logo is-echo" title="Echo Донаты">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M16.5 7.5a6.5 6.5 0 0 1 0 9"/>
+                <path d="M7.5 16.5a6.5 6.5 0 0 1 0-9"/>
+                <path d="M19.5 4.5a10.5 10.5 0 0 1 0 15"/>
+              </svg>
+              <span>Echo</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-monitor-wrap" id="hero-monitor-wrap">
+          <div class="live-monitor" id="live-monitor" data-scene="chat">
+            <div class="monitor-sheen" id="monitor-sheen" aria-hidden="true"></div>
+
+            <div class="monitor-chrome">
+              <div class="monitor-identity">
+                <span class="live-chip">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span>LIVE</span>
+                </span>
+                <span class="monitor-channel" id="monitor-channel-name">SHUMNIIV</span>
+                <svg class="verified-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.6 2.2 3.4-.3 1.2 3.2 2.8 1.9-.7 3.3.7 3.3-2.8 1.9-1.2 3.2-3.4-.3L12 22l-2.6-2.2-3.4.3-1.2-3.2L2 15l.7-3.3L2 8.4l2.8-1.9L6 3.3l3.4.3L12 2zm-1.4 13.7l5.8-5.8-1.5-1.5-4.3 4.3-2-2-1.5 1.5 3.5 3.5z"/>
+                </svg>
+              </div>
+              <div class="monitor-telemetry">
+                <span class="viewer-pill" title="Зрители в эфире">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <span id="monitor-viewers">1&nbsp;248</span>
+                </span>
+                <span class="quality-chip" id="monitor-quality">1080p 60&nbsp;FPS / NVENC</span>
+              </div>
+            </div>
+
+            <div class="monitor-body">
+              <div class="monitor-stage-col">
+                <div class="broadcast-canvas" id="broadcast-canvas">
+                  <!-- Scene backgrounds preloaded cleanly via picture -->
+                  <div class="scene-layer is-active" data-layer="chat">
+                    <picture>
+                      <source srcset="./img/preview-cam.webp" type="image/webp">
+                      <img src="./img/preview-cam.jpg" alt="Сцена Болталка с камерой и микрофоном" class="scene-photo" width="1344" height="756" decoding="async">
+                    </picture>
+                  </div>
+
+                  <div class="scene-layer" data-layer="game">
+                    <picture>
+                      <source srcset="./img/preview-game.webp" type="image/webp">
+                      <img src="./img/preview-game.jpg" alt="Сцена Игра в киберпанк-городе" class="scene-photo" width="1344" height="756" decoding="async">
+                    </picture>
+                  </div>
+
+                  <div class="scene-layer" data-layer="movie">
+                    <picture>
+                      <source srcset="./img/preview-movie.webp" type="image/webp">
+                      <img src="./img/preview-movie.jpg" alt="Сцена Кино и реакции" class="scene-photo" width="1344" height="756" decoding="async">
+                    </picture>
+                  </div>
+
+                  <div class="scene-layer scene-starting-layer" data-layer="starting">
+                    <div class="starting-frame">
+                      <div class="starting-corner tl" aria-hidden="true"></div>
+                      <div class="starting-corner tr" aria-hidden="true"></div>
+                      <div class="starting-corner bl" aria-hidden="true"></div>
+                      <div class="starting-corner br" aria-hidden="true"></div>
+                      <span class="starting-tag">OBS Студия</span>
+                      <div class="starting-nick" id="starting-channel-name">SHUMNIIV</div>
+                      <div class="starting-sub">Скоро начнём</div>
+                      <div class="starting-timer" id="starting-timer">04:59</div>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic PiP Webcam Overlay (Game & Movie scenes) -->
+                  <div class="pip-cam corner-bottom_right shape-rounded" id="monitor-pip-cam" hidden>
+                    <picture>
+                      <source srcset="./img/preview-cam.webp" type="image/webp">
+                      <img src="./img/preview-cam.jpg" alt="" class="pip-cam-img" width="1344" height="756" decoding="async">
+                    </picture>
+                    <span class="pip-cam-tag">CAM</span>
+                  </div>
+
+                  <!-- Echo Donation Alert Toast -->
+                  <div class="echo-alert-overlay" id="monitor-echo-alert">
+                    <div class="echo-alert-head">
+                      <span class="echo-alert-brand">Echo</span>
+                      <span class="echo-alert-sum">+500&nbsp;₽</span>
+                      <span class="echo-alert-user">dima_gg</span>
+                    </div>
+                    <div class="echo-alert-msg">картинка и&nbsp;звук просто пушка!</div>
+                  </div>
+
+                  <!-- On-screen Chat Overlay (Game & Movie scenes) -->
+                  <div class="stage-chat-overlay pos-bottom_left" id="monitor-stage-chat" hidden>
+                    <div class="stage-chat-line"><span class="chat-u c-lime">kris_tv</span><span>звук чистый, без&nbsp;шума вообще</span></div>
+                    <div class="stage-chat-line"><span class="chat-u c-violet">artem_gg</span><span>картинка 1080p ровно идёт</span></div>
+                  </div>
+
+                  <!-- Mic VU Meter Pill -->
+                  <div class="mic-vu-pill" id="monitor-mic-vu">
+                    <div class="vu-bars" aria-hidden="true">
+                      <span class="vu-bar b1"></span>
+                      <span class="vu-bar b2"></span>
+                      <span class="vu-bar b3"></span>
+                      <span class="vu-bar b4"></span>
+                      <span class="vu-bar b5"></span>
+                      <span class="vu-bar b6"></span>
+                    </div>
+                    <span class="vu-label">RNNoise + Компрессор</span>
+                  </div>
+                </div>
+
+                <!-- Scene Switcher Buttons -->
+                <div class="scene-deck" role="tablist" aria-label="Переключение сцен в живом плеере">
+                  <button type="button" class="scene-btn is-active" role="tab" aria-selected="true" data-preview-scene="chat">
+                    <span class="scene-key">1</span>
+                    <span>Болталка</span>
+                  </button>
+                  <button type="button" class="scene-btn" role="tab" aria-selected="false" data-preview-scene="game">
+                    <span class="scene-key">2</span>
+                    <span>Игра</span>
+                  </button>
+                  <button type="button" class="scene-btn" role="tab" aria-selected="false" data-preview-scene="movie">
+                    <span class="scene-key">3</span>
+                    <span>Кино</span>
+                  </button>
+                  <button type="button" class="scene-btn" role="tab" aria-selected="false" data-preview-scene="starting">
+                    <span class="scene-key">4</span>
+                    <span>Скоро начнём</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Chat Rail (Twitch x Kick x 7TV) -->
+              <aside class="chat-rail" aria-label="Живой чат эфира">
+                <div class="chat-rail-head">
+                  <span class="chat-rail-title">Чат эфира</span>
+                  <span class="badge-7tv" title="Поддержка 7TV">
+                    <svg width="12" height="10" viewBox="0 0 28 22" fill="currentColor" aria-hidden="true">
+                      <path d="M1 3h11.5L7.6 19H3.4l4.1-12.6H1V3zm12.8 0h13.2v3.2h-4.8V19h-3.6V6.2h-4.8V3z"/>
+                    </svg>
+                    <span>7TV</span>
+                  </span>
+                </div>
+
+                <div class="chat-pinned-echo" id="chat-pinned-echo">
+                  <div class="pinned-row">
+                    <span class="pinned-tag">Echo</span>
+                    <span class="pinned-sum">+500&nbsp;₽</span>
+                    <span class="pinned-user">dima_gg</span>
+                  </div>
+                  <div class="pinned-text">картинка и&nbsp;звук просто пушка!</div>
+                </div>
+
+                <div class="chat-messages" id="live-chat-messages" aria-live="off">
+                  <!-- Populated and cycled by app.js -->
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-content" id="wizard-console">
       <div class="container">
         <div id="global-alert" class="global-alert" role="alert" hidden></div>
 
         <div id="wizard-root" class="wizard-root">
           <div class="initial-loading">
             <span class="spinner" aria-hidden="true"></span>
-            <span>Загружаем параметры настройки...</span>
+            <span>Загружаем пульт настройки...</span>
           </div>
         </div>
       </div>
@@ -56,8 +320,8 @@
 
     <footer class="footer">
       <div class="container footer-inner">
-        <span>OBS Старт. Готовый архив для OBS Studio 30+ (Windows, macOS, Linux).</span>
-        <span class="footer-note">Прогресс сохраняется в этой вкладке автоматически.</span>
+        <span>OBS Старт. Готовый архив под&nbsp;OBS Studio 30+ (Windows, macOS, Linux).</span>
+        <span class="footer-note">Прогресс сохраняется в&nbsp;этой вкладке автоматически.</span>
       </div>
     </footer>
   </div>

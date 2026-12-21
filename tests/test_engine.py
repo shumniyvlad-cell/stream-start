@@ -252,9 +252,19 @@ class TestOBSEngine(unittest.TestCase):
         guide_html = zf.read("ИНСТРУКЦИЯ.html").decode("utf-8")
         guide_txt = zf.read("ИНСТРУКЦИЯ.txt").decode("utf-8")
 
-        # Direct render_guide_html matches ZIP byte-for-byte
+        # Direct render_guide_html matches ZIP byte-for-byte + v2 Twitch x Kick x 7TV skin checks
         self.assertEqual(render_guide_html(hardware, stream_plan, self.env_cfg), guide_html)
         self.assertIn('rel="icon"', guide_html)
+        self.assertIn("#53FC18", guide_html)
+        self.assertIn("#9146FF", guide_html)
+        self.assertIn("#07080B", guide_html)
+        self.assertIn("#FF2E54", guide_html)
+        self.assertIn("text-wrap: balance", guide_html)
+        self.assertIn("text-wrap: pretty", guide_html)
+        self.assertNotIn("linear-gradient", guide_html)
+        self.assertNotIn("text-transform: uppercase", guide_html)
+        self.assertNotIn("backdrop-filter", guide_html)
+        self.assertNotIn("•", guide_html)
 
         if expect_echo_ref:
             self.assertIn(self.env_cfg["echo_ref_url"], guide_html)
@@ -486,7 +496,7 @@ class TestOBSEngine(unittest.TestCase):
             # Custom donation URL embedded
             don_src = next(s for s in scene_obj["sources"] if "Донаты" in s["name"])
             self.assertEqual(don_src["settings"]["url"], "https://echoplay.ru/w/custom-alert")
-            self.assertIn("без слоя камеры", guide_html)
+            self.assertIn("без слоя камеры", guide_html.replace("\u00a0", " "))
 
     def test_linux_telegram_and_amd_intel_encoders(self) -> None:
         # Windows AMD & Intel encoders quick check

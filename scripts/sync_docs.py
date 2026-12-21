@@ -16,6 +16,14 @@ REQUIRED_FILES = [
     "styles.css",
     "app.js",
     "client-engine.js",
+    "img/hero-studio.webp",
+    "img/hero-studio.jpg",
+    "img/preview-cam.webp",
+    "img/preview-cam.jpg",
+    "img/preview-game.webp",
+    "img/preview-game.jpg",
+    "img/preview-movie.webp",
+    "img/preview-movie.jpg",
 ]
 
 

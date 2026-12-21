@@ -252,18 +252,26 @@ class TestOBSEngine(unittest.TestCase):
         guide_html = zf.read("ИНСТРУКЦИЯ.html").decode("utf-8")
         guide_txt = zf.read("ИНСТРУКЦИЯ.txt").decode("utf-8")
 
-        # Direct render_guide_html matches ZIP byte-for-byte + v2 Twitch x Kick x 7TV skin checks
+        # Direct render_guide_html matches ZIP byte-for-byte + v3 Awwwards Broadcast Studio checks
         self.assertEqual(render_guide_html(hardware, stream_plan, self.env_cfg), guide_html)
         self.assertIn('rel="icon"', guide_html)
         self.assertIn("#53FC18", guide_html)
         self.assertIn("#9146FF", guide_html)
-        self.assertIn("#07080B", guide_html)
+        self.assertIn("#08080A", guide_html)
         self.assertIn("#FF2E54", guide_html)
+        self.assertIn("Manrope", guide_html)
         self.assertIn("text-wrap: balance", guide_html)
         self.assertIn("text-wrap: pretty", guide_html)
+        self.assertNotIn("Oswald", guide_html)
         self.assertNotIn("linear-gradient", guide_html)
         self.assertNotIn("text-transform: uppercase", guide_html)
         self.assertNotIn("backdrop-filter", guide_html)
+        self.assertNotIn("border-radius: 16px", guide_html)
+        self.assertNotIn("border-radius: 999px", guide_html)
+        self.assertNotIn("step-badge", guide_html)
+        self.assertNotIn("live-pill", guide_html)
+        self.assertNotIn("rotateX", guide_html)
+        self.assertNotIn("rotateY", guide_html)
         self.assertNotIn("•", guide_html)
 
         if expect_echo_ref:

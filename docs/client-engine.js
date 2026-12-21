@@ -2358,20 +2358,19 @@
   }
 
   const BRAND_MARK_SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" width="36" height="36" aria-hidden="true">' +
-    '<path d="M9 5H33V23L27 29H19L15 33V29H9V5Z" fill="#9146FF"/>' +
-    '<path d="M5 3H29V21L23 27H15L11 31V27H5V3Z" fill="#0B0C10" stroke="#262A36" stroke-width="1.5"/>' +
-    '<path d="M13.5 9.5L23.5 15L13.5 20.5V16.6L17.4 15L13.5 13.4V9.5Z" fill="#53FC18"/>' +
-    '<circle cx="24.5" cy="7.5" r="2.6" fill="#FF2E54"/>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">' +
+    '<path d="M4 10V4H10M24 18V24H18M4 18V24H10" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="square"/>' +
+    '<path d="M11.5 9.5L19 14L11.5 18.5V9.5Z" fill="#F5F5F7"/>' +
+    '<rect x="19.5" y="4" width="4.5" height="4.5" fill="#53FC18"/>' +
     "</svg>";
 
   const FAVICON_DATA_URI =
     "data:image/svg+xml," +
-    "%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2036'%20fill='none'%3E" +
-    "%3Cpath%20d='M9%205H33V23L27%2029H19L15%2033V29H9V5Z'%20fill='%239146FF'/%3E" +
-    "%3Cpath%20d='M5%203H29V21L23%2027H15L11%2031V27H5V3Z'%20fill='%230B0C10'%20stroke='%23262A36'%20stroke-width='1.5'/%3E" +
-    "%3Cpath%20d='M13.5%209.5L23.5%2015L13.5%2020.5V16.6L17.4%2015L13.5%2013.4V9.5Z'%20fill='%2353FC18'/%3E" +
-    "%3Ccircle%20cx='24.5'%20cy='7.5'%20r='2.6'%20fill='%23FF2E54'/%3E" +
+    "%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'%20fill='none'%3E" +
+    "%3Crect%20width='28'%20height='28'%20fill='%2308080A'/%3E" +
+    "%3Cpath%20d='M4%2010V4H10M24%2018V24H18M4%2018V24H10'%20stroke='%23F5F5F7'%20stroke-width='1.8'%20stroke-linecap='square'/%3E" +
+    "%3Cpath%20d='M11.5%209.5L19%2014L11.5%2018.5V9.5Z'%20fill='%23F5F5F7'/%3E" +
+    "%3Crect%20x='19.5'%20y='4'%20width='4.5'%20height='4.5'%20fill='%2353FC18'/%3E" +
     "%3C/svg%3E";
 
   function typographRu(text) {
@@ -2524,9 +2523,9 @@
             escRu("Отправь тестовый донат из кабинета и проверь громкость оповещения в наушниках."),
           ];
       donationsSectionHtml =
-        '<section class="card">' +
-        '<div class="card-head"><span class="step-badge">05</span>' +
-        "<h2>" + escRu("Шаг 5. Подключение донатов (" + svcName + ")") + "</h2></div>" +
+        '<section class="step-section">' +
+        '<div class="step-head"><span class="step-num">05</span>' +
+        "<h2>" + escRu("Подключение донатов (" + svcName + ")") + "</h2></div>" +
         echoCtaHtml +
         '<div class="checklist">' + donSteps.map(nextChk).join("\n") + "</div>" +
         "</section>";
@@ -2559,13 +2558,13 @@
       .map(
         (s) =>
           "<li><strong>" + escRu(s.name) + "</strong>: " +
-          s.sources.map((src) => escRu(src.name)).join(", ") +
+          s.sources.map((src) => escRu(src.name)).join(' <span class="sep">/</span> ') +
           "</li>"
       )
       .join("\n");
 
     const hkRowsHtml = sceneMeta.hotkeys
-      .map((h) => "<tr><td>" + escRu(h.action) + "</td><td><code>" + escapeHtml(h.keys) + "</code></td></tr>")
+      .map((h) => '<tr><td>' + escRu(h.action) + '</td><td class="hk-cell">' + escapeHtml(h.keys) + "</td></tr>")
       .join("\n");
 
     // 3-minute test checklist
@@ -2579,7 +2578,7 @@
     const testHtml = testSteps.map((t) => nextChk(escRu(t))).join("\n");
 
     const resLabel = encoder.resolution === "1920x1080" ? "1080p" : "720p";
-    const videoSummary = typographRu(resLabel + " " + encoder.fps + " FPS, " + encoder.bitrate_kbps + " кбит/с");
+    const videoSummary = typographRu(resLabel + " " + encoder.fps + " FPS / " + encoder.bitrate_kbps + " кбит/с");
 
     const warningsHtml =
       analysis.warnings.length > 0
@@ -2597,45 +2596,40 @@
 <title>Инструкция OBS: ${escapeHtml(plan.channel_name)}</title>
 <style>
   :root {
-    --bg: #07080B;
-    --surface: #101218;
-    --surface-2: #161922;
-    --border: rgba(255, 255, 255, 0.09);
+    --bg: #08080A;
+    --surface: #0D0D11;
+    --surface-2: #121217;
+    --hover: #17171E;
+    --border: rgba(255, 255, 255, 0.1);
     --border-strong: rgba(255, 255, 255, 0.16);
-    --text: #F2F4F8;
-    --muted: #9BA3B4;
+    --text: #F5F5F7;
+    --muted: #8A8A94;
     --lime: #53FC18;
-    --ink-on-lime: #07080B;
+    --lime-hover: #6AFF36;
+    --ink-on-lime: #08080A;
     --violet: #9146FF;
-    --cyan: #29D9FF;
     --live: #FF2E54;
+    --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 28px 16px 64px;
+    padding: 0 24px 72px;
     background: var(--bg);
     color: var(--text);
-    font-family: "Golos Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 880px; margin: 0 auto; }
-  .hero {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 2px solid var(--lime);
-    border-radius: 16px;
-    padding: 24px 26px;
-    margin-bottom: 18px;
-  }
-  .brand-row {
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
+    gap: 16px;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
   }
   .brand-id {
     display: inline-flex;
@@ -2646,152 +2640,161 @@
     font-weight: 700;
     font-size: 15px;
     color: var(--text);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
-  .live-pill {
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .live-channel {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    gap: 8px;
+    font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
   }
   .live-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--live);
     display: inline-block;
+    flex-shrink: 0;
+  }
+  .hero {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
   }
   h1, h2 {
-    font-family: "Oswald", "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
     text-wrap: balance;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
   }
-  h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.15; font-weight: 700; }
-  h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+  h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 42px); line-height: 1.08; font-weight: 700; }
+  h2 { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0 0 10px; color: var(--muted); text-wrap: pretty; }
+  .lead { max-width: 640px; font-size: 15px; color: var(--muted); margin-bottom: 24px; }
   .meta-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 10px;
-    margin-top: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 20px;
   }
   .meta-item {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
+    background: var(--surface);
+    padding: 14px 16px;
+    border-radius: 0;
   }
-  .meta-label { font-size: 12px; color: var(--muted); display: block; }
-  .meta-val {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text);
-    margin-top: 3px;
+  .meta-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
     display: block;
   }
+  .meta-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 5px;
+    display: block;
+    word-break: break-word;
+  }
   .notice {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid rgba(145, 70, 255, 0.45);
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--violet);
     font-size: 14px;
     color: var(--text);
   }
   .notice ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
   .notice li { margin-bottom: 4px; text-wrap: pretty; }
   .progress-wrap {
-    margin-top: 18px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
   }
   .progress-top {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 10px;
   }
   #progress-label {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
     color: var(--lime);
   }
   .progress-bar {
-    height: 8px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 0;
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
     width: 0%;
     background: var(--lime);
-    transition: width 0.2s ease;
+    transition: width 150ms ease;
   }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px 24px;
-    margin-bottom: 16px;
+  .step-section {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
   }
-  .card-head {
+  .step-head {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
   }
-  .step-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 8px;
-    background: rgba(145, 70, 255, 0.16);
-    border: 1px solid rgba(145, 70, 255, 0.5);
-    color: #C79BFF;
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  .step-num {
+    font-family: var(--font-mono);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--lime);
+    min-width: 24px;
     flex-shrink: 0;
   }
-  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .checklist {
+    border-top: 1px solid var(--border);
+  }
   .chk-row {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    padding: 11px 13px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    gap: 14px;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    border-radius: 0;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: background 150ms ease;
   }
-  .chk-row:hover { border-color: rgba(145, 70, 255, 0.55); }
+  .chk-row:hover { background: var(--surface); }
   .chk-row input { position: absolute; opacity: 0; pointer-events: none; }
   .chk-box {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    margin-top: 2px;
-    border-radius: 6px;
-    border: 2px solid var(--muted);
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+    margin-top: 3px;
+    border-radius: 0;
+    border: 1.5px solid var(--border-strong);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
+    background: var(--bg);
+    transition: background 150ms ease, border-color 150ms ease;
   }
   .chk-row input:checked + .chk-box {
     background: var(--lime);
@@ -2799,10 +2802,10 @@
   }
   .chk-row input:checked + .chk-box::after {
     content: "";
-    width: 5px;
-    height: 10px;
+    width: 4px;
+    height: 9px;
     border: solid var(--ink-on-lime);
-    border-width: 0 2.5px 2.5px 0;
+    border-width: 0 2px 2px 0;
     transform: rotate(45deg);
     margin-bottom: 2px;
   }
@@ -2812,77 +2815,133 @@
   }
   .chk-text { font-size: 15px; color: var(--text); text-wrap: pretty; }
   code {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
-    background: var(--bg);
-    border: 1px solid var(--border-strong);
-    color: var(--cyan);
-    padding: 2px 6px;
-    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 1px 6px;
+    border-radius: 0;
     white-space: nowrap;
   }
-  a { color: var(--cyan); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .echo-card {
-    background: var(--surface-2);
-    border: 1px solid rgba(145, 70, 255, 0.48);
-    border-left: 3px solid var(--violet);
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 14px;
+  a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
   }
-  .echo-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; color: var(--text); }
-  .echo-desc { font-size: 14px; margin-bottom: 14px; color: var(--muted); text-wrap: pretty; }
+  a:hover {
+    color: var(--lime);
+    text-decoration-color: var(--lime);
+  }
+  .echo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--violet);
+    border-radius: 0;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .echo-title { font-weight: 600; font-size: 16px; margin-bottom: 6px; color: var(--text); }
+  .echo-desc { font-size: 14px; margin-bottom: 16px; color: var(--muted); text-wrap: pretty; }
   .btn-echo {
     display: inline-block;
     background: var(--lime);
     color: var(--ink-on-lime);
     font-weight: 700;
     font-size: 14px;
-    padding: 11px 18px;
-    border-radius: 10px;
+    padding: 12px 20px;
+    border-radius: 0;
+    text-decoration: none;
+    transition: background 150ms ease;
+  }
+  .btn-echo:hover {
+    background: var(--lime-hover);
+    color: var(--ink-on-lime);
     text-decoration: none;
   }
-  .btn-echo:hover { text-decoration: none; filter: brightness(0.93); }
-  .echo-url { margin-top: 10px; font-size: 13px; color: var(--muted); word-break: break-all; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .echo-url {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+  }
   th, td {
     text-align: left;
-    padding: 10px 12px;
+    padding: 12px 10px;
     border-bottom: 1px solid var(--border);
     font-size: 14px;
   }
-  th { color: var(--muted); font-weight: 600; }
-  ul.plain { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
-  ul.plain li { margin-bottom: 6px; font-size: 14px; text-wrap: pretty; }
-  ul.plain strong { color: var(--text); }
-  .footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; text-wrap: pretty; }
-  @media (max-width: 600px) {
-    body { padding: 16px 12px 48px; }
-    .hero, .card { padding: 18px 16px; }
-    h1 { font-size: 26px; }
-    h2 { font-size: 19px; }
+  th {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .hk-cell {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+  ul.plain {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  ul.plain li {
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  ul.plain strong { color: var(--text); font-weight: 600; }
+  .sep { color: var(--muted); }
+  .footer {
+    padding-top: 24px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 12px;
+    text-wrap: pretty;
+  }
+  @media (max-width: 720px) {
+    body { padding: 0 16px 56px; }
+    .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brand-sub { display: none; }
+    .step-section { padding: 24px 0; }
+    .chk-row { padding: 12px 6px; }
   }
   @media print {
     body { background: #fff; color: #111; padding: 0; }
-    .card, .hero { border-color: #ccc; background: #fff; break-inside: avoid; }
-    .chk-row, .meta-item, .echo-card { background: #f8f8f8; }
-    .chk-text, h1, h2, .meta-val, .brand-name { color: #111; }
+    .meta-item, .echo-card { background: #fff; border-color: #ccc; }
+    .chk-text, h1, h2, .meta-val, .brand-name, .live-channel, .hk-cell, .step-num { color: #111; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="brand-row">
-      <div class="brand-id">
-        ${BRAND_MARK_SVG}
-        <span class="brand-name">${escRu("OBS Старт: персональный гайд")}</span>
-      </div>
-      <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span>${escapeHtml(plan.channel_name)}</span></span>
+  <div class="topbar">
+    <div class="brand-id">
+      ${BRAND_MARK_SVG}
+      <span class="brand-name">OBS Старт</span>
+      <span class="brand-sub">/ ${escRu("Персональный гайд")}</span>
     </div>
+    <span class="live-channel"><span class="live-dot" aria-hidden="true"></span><span>${escapeHtml(plan.channel_name)}</span></span>
+  </div>
+
+  <header class="hero">
     <h1>${escRu("Запуск стрима для канала " + plan.channel_name)}</h1>
-    <p>${escRu("Проходи шаги сверху вниз и отмечай галочками: прогресс сохраняется прямо в браузере, интернет для этой страницы не нужен.")}</p>
+    <p class="lead">${escRu("Проходи шаги сверху вниз и отмечай галочками: прогресс сохраняется прямо в браузере, интернет для этой страницы не нужен.")}</p>
     <div class="meta-grid">
       <div class="meta-item"><span class="meta-label">Система</span><span class="meta-val">${escapeHtml(osLabel)}</span></div>
       <div class="meta-item"><span class="meta-label">Площадка</span><span class="meta-val">${escapeHtml(plat.name)}</span></div>
@@ -2899,36 +2958,36 @@
     </div>
   </header>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">01</span><h2>${escRu("Шаг 1. " + osTitle)}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">01</span><h2>${escRu(osTitle)}</h2></div>
     <div class="checklist">${osHtml}</div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">02</span><h2>${escRu("Шаг 2. Импорт профиля и коллекции сцен в OBS")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">02</span><h2>${escRu("Импорт профиля и коллекции сцен в OBS")}</h2></div>
     <div class="checklist">${importHtml}</div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">03</span><h2>${escRu("Шаг 3. Микрофон, камера и звук")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">03</span><h2>${escRu("Микрофон, камера и звук")}</h2></div>
     <div class="checklist">${mediaHtml}</div>
     <ul class="plain">${micFiltersHtml}</ul>
   </section>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">04</span><h2>${escRu("Шаг 4. Площадка и ключ потока (" + plat.name + ")")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">04</span><h2>${escRu("Площадка и ключ потока (" + plat.name + ")")}</h2></div>
     <div class="checklist">${platHtml}</div>
   </section>
 
   ${donationsSectionHtml}
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">${pad2(stepChatNum)}</span><h2>${escRu("Шаг " + stepChatNum + ". Чат и работа с мониторами")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">${pad2(stepChatNum)}</span><h2>${escRu("Чат и работа с мониторами")}</h2></div>
     <div class="checklist">${chatMonitorHtml}</div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">${pad2(stepHkNum)}</span><h2>${escRu("Шаг " + stepHkNum + ". Сцены и горячие клавиши")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">${pad2(stepHkNum)}</span><h2>${escRu("Сцены и горячие клавиши")}</h2></div>
     <ul class="plain">${scenesHtml}</ul>
     <table>
       <thead><tr><th>Действие</th><th>Клавиши</th></tr></thead>
@@ -2936,8 +2995,8 @@
     </table>
   </section>
 
-  <section class="card">
-    <div class="card-head"><span class="step-badge">${pad2(stepTestNum)}</span><h2>${escRu("Шаг " + stepTestNum + ". Тест на 3 минуты перед первым эфиром")}</h2></div>
+  <section class="step-section">
+    <div class="step-head"><span class="step-num">${pad2(stepTestNum)}</span><h2>${escRu("Тест на 3 минуты перед первым эфиром")}</h2></div>
     <div class="checklist">${testHtml}</div>
   </section>
 
